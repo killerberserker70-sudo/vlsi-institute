@@ -1,0 +1,13 @@
+{
+  "name": "electronics-vlsi-institute",
+  "version": "1.0.0",
+  "description": "Full-stack web application for Electronics VLSI Institute",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/api.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

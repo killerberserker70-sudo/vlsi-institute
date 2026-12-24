@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Electronics VLSI Institute — Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'crimson': '#C41230',
+        'on-crimson': '#FFFFFF',
+        'deep-crimson': '#8E0C22',
+        'on-deep-crimson': '#FFFFFF',
+        'white': '#FFFFFF',
+        'blush': '#FBEFF1',
+        'on-blush': '#1E1A1B',
+        'ink': '#1E1A1B',
+        'primary': '#C41230',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#8E0C22',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E1A1B',
+        'surface-container': '#FBEFF1',
+        'surface-container-high': '#F5DFE3',
+        'on-surface-variant': '#5C403F',
+        'outline': '#E4BDBC',
+        'outline-subtle': '#F0D8DA',
+        'error': '#93000A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'btn': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-x': '20px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .modal-backdrop {
+      animation: fadeSlideIn 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-subtle">
+      <div class="max-w-5xl mx-auto px-page-x h-16 flex items-center justify-between gap-sm">
+        <a href="#top" class="flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson rounded-sm min-w-0">
+          <span class="w-8 h-8 rounded-btn bg-crimson text-on-crimson inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">memory</span>
+          </span>
+          <span class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Electronics VLSI</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-md">
+          <a href="#courses" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Courses</a>
+          <a href="#tracks" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Roadmap</a>
+          <button type="button" data-action="open-university-core" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">University Core</button>
+          <a href="#demo-videos" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Demos</a>
+          <a href="#announcements" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Notices</a>
+          <a href="#proof" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Projects</a>
+          <a href="#portals" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Portals</a>
+        </nav>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" data-action="open-payment" class="hidden sm:inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson px-sm py-xs transition-colors duration-state-change rounded-btn" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">qr_code_scanner</span>
+            <span>Pay Fees</span>
+          </button>
+          <button id="header-auth-btn" type="button" data-action="open-auth" class="font-label text-label-md text-on-surface hover:text-crimson px-sm py-xs transition-colors duration-state-change rounded-btn" data-design-text-token="label-md">Login</button>
+          <!-- COMPONENT: button-primary-sm -->
+          <button type="button" data-action="open-enrol" data-component-id="button-primary-sm" data-component-type="button" data-component-variant="primary-sm" class="inline-flex items-center justify-center px-md py-2 rounded-btn bg-crimson text-on-crimson hover:bg-deep-crimson transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-md" data-design-text-token="label-md">Enrol</span>
+          </button>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="menu-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-btn bg-surface text-on-surface hover:bg-blush hover:text-crimson transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer Menu -->
+      <div id="mobile-menu" class="hidden md:hidden border-t border-outline-subtle bg-surface px-page-x py-md">
+        <nav aria-label="Mobile" class="grid grid-cols-2 gap-sm">
+          <a href="#courses" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Courses</a>
+          <a href="#tracks" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">VLSI Roadmap</a>
+          <button type="button" data-action="open-university-core" class="text-left py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">University Core</button>
+          <a href="#demo-videos" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Demo Videos</a>
+          <a href="#announcements" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Notices &amp; Flyers</a>
+          <a href="#proof" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Real Projects</a>
+          <a href="#portals" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Student &amp; Admin</a>
+          <button type="button" data-action="open-payment" class="text-left py-sm font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change" data-design-text-token="label-md">Pay Fees (QR)</button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Hero Section -->
+      <section class="max-w-5xl mx-auto px-page-x pt-xl pb-2xl">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-xl items-center">
+          <div class="md:col-span-7 flex flex-col items-start gap-md">
+            <!-- COMPONENT: badge-numeric -->
+            <button type="button" data-action="open-demo" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-sm px-sm py-xs rounded-sm bg-blush text-crimson hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="inline-block w-2 h-2 rounded-full bg-crimson" aria-hidden="true"></span>
+              <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Free Demo Class For Every Course</span>
+            </button>
+
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">The Ultimate VLSI Roadmap</h1>
+
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">Learn digital, RTL, verification and analog. Industry-ready training in electronics and VLSI, taught by industry experts.</p>
+
+            <div class="flex flex-wrap items-center gap-sm pt-xs w-full sm:w-auto">
+              <!-- COMPONENT: button-primary -->
+              <a href="#courses" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full sm:w-auto inline-flex items-center justify-center gap-sm px-lg py-3 rounded-btn bg-crimson text-on-crimson hover:bg-deep-crimson active:bg-deep-crimson transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Explore courses</span>
+              </a>
+
+              <!-- COMPONENT: button-secondary -->
+              <button type="button" data-action="open-demo" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full sm:w-auto inline-flex items-center justify-center gap-sm px-lg py-3 rounded-btn bg-surface text-crimson border border-crimson hover:bg-blush active:bg-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">WhatsApp us</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="md:col-span-5">
+            <div class="rounded-DEFAULT overflow-hidden border border-outline-subtle bg-blush relative">
+              <img id="hero-img" src="https://lh3.googleusercontent.com/aida/ALJJyrCQy8ZWeWk2wccF8dAdX3WIuaHkLI_iVL0doBYTyD2BXalzHUL6aS6Q_aTBle10wzcFFJHmWtQIPmJX8xaamAfDAGAXIpwciNRKTVSftyzbfEHHxcxI6cROMqJ4JKehfxa_jxHf2AgkqGUSQISlxEcEWFJbZrCwe1KGEeUZl3-X7qccKJXBKVfaEa7Y9k1Qxt48GTbJ4N8bLyWrIgH_7OUF4pENdefqu_K2DjQu3--SmqSVd60iJIyu" alt="Silicon wafer and VLSI microchip die on an engineering workbench" class="w-full aspect-video object-cover block">
+              <div id="hero-fallback" class="hidden w-full aspect-video bg-blush p-lg flex flex-col justify-between">
+                <div class="flex items-center justify-between text-crimson">
+                  <span class="font-mono text-mono-sm">SKY130 · VERILATOR · UVM</span>
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">memory</span>
+                </div>
+                <div class="grid grid-cols-4 gap-xs my-sm opacity-80">
+                  <div class="h-10 rounded-sm bg-crimson/15 border border-crimson/30"></div>
+                  <div class="h-10 rounded-sm bg-crimson/25 border border-crimson/40"></div>
+                  <div class="h-10 rounded-sm bg-crimson/15 border border-crimson/30"></div>
+                  <div class="h-10 rounded-sm bg-deep-crimson/80 border border-deep-crimson"></div>
+                </div>
+                <span class="font-label text-label-sm text-on-surface-variant">RTL TO GDSII · OPEN-SOURCE LAB WORKBENCH</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Three Track Cards (Flagship in Deep Crimson) -->
+      <section id="tracks" class="max-w-5xl mx-auto px-page-x pb-2xl">
+        <div class="flex flex-col gap-xs mb-lg">
+          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">What We Offer</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Three tracks, one flagship</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
+          <!-- Track 1: University Core -->
+          <article data-action="open-university-core" role="button" tabindex="0" data-component-id="card-elevated" data-component-type="card" data-component-variant="filled" class="cursor-pointer h-full bg-blush text-on-blush border-t-2 border-crimson p-lg flex flex-col justify-between gap-sm hover:bg-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Track 1</span>
+              <h3 class="font-headline text-headline-sm text-on-blush" data-design-text-token="headline-sm">University Core</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Core B.Tech electronics subjects, year by year from Year 1 to Year 4.</p>
+            </div>
+            <span class="inline-flex items-center justify-between font-label text-label-md text-crimson" data-design-text-token="label-md">
+              <span>24 ECE subjects</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </span>
+          </article>
+
+          <!-- Track 2: Flagship in Deep Crimson -->
+          <article data-component-id="card-flagship" data-component-type="card" data-component-variant="flagship" class="h-full bg-deep-crimson text-on-deep-crimson rounded-DEFAULT p-lg flex flex-col justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm uppercase text-blush" data-design-text-token="label-sm">Track 2 · Flagship</span>
+              <h3 class="font-headline text-headline-sm text-on-deep-crimson" data-design-text-token="headline-sm">The Ultimate VLSI Roadmap</h3>
+              <p class="font-body text-body-md text-blush" data-design-text-token="body-md">Four separate courses: digital, RTL, verification and analog. Each runs 6 to 8 months.</p>
+            </div>
+            <a href="#courses" class="inline-flex items-center gap-xs font-label text-label-md text-on-deep-crimson underline underline-offset-4">
+              <span data-design-text-token="label-md">See all 4 courses</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <!-- Track 3: Free Career Add-ons -->
+          <article data-action="open-career-addons" role="button" tabindex="0" data-component-id="card-elevated" data-component-type="card" data-component-variant="filled" class="cursor-pointer h-full bg-blush text-on-blush border-t-2 border-crimson p-lg flex flex-col justify-between gap-sm hover:bg-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Track 3</span>
+              <h3 class="font-headline text-headline-sm text-on-blush" data-design-text-token="headline-sm">Free Career Add-ons</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Soft skills, ATS resume, GitHub and LinkedIn, free with any course.</p>
+            </div>
+            <span class="inline-flex items-center justify-between font-label text-label-md text-crimson" data-design-text-token="label-md">
+              <span>Included with every course</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </span>
+          </article>
+        </div>
+      </section>
+
+      <!-- Four Courses Strip -->
+      <section id="courses" class="max-w-5xl mx-auto px-page-x pb-2xl">
+        <div class="flex flex-col gap-xs mb-lg">
+          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">The Courses</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Four separate VLSI courses</h2>
+          <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Choose any one, or take several. No fixed order—every course uses free tools and ends with a real project.</p>
+        </div>
+
+        <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
+          <!-- Course 1 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface text-on-surface border border-outline-subtle rounded-DEFAULT p-lg flex flex-col justify-between gap-md hover:border-outline transition-colors duration-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm text-crimson tabular-nums" data-design-text-token="mono-sm">COURSE 1 · 6–8 MONTHS</span>
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Free tools</span>
+              </header>
+              <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Digital Design Circuits</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Logic gates, combinational and sequential circuits, state machines, timing and metastability with Icarus Verilog and GTKWave.</p>
+            </div>
+            <footer class="pt-xs flex items-center justify-between gap-sm border-t border-outline-subtle">
+              <button type="button" data-course-id="digital-design" class="js-view-syllabus inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change">
+                <span data-design-text-token="label-md">View syllabus</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </button>
+              <button type="button" data-action="open-demo" data-course="Digital Design Circuits" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+            </footer>
+          </article>
+
+          <!-- Course 2 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface text-on-surface border border-outline-subtle rounded-DEFAULT p-lg flex flex-col justify-between gap-md hover:border-outline transition-colors duration-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm text-crimson tabular-nums" data-design-text-token="mono-sm">COURSE 2 · 6–8 MONTHS</span>
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">SPI controller</span>
+              </header>
+              <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">RTL Design</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Synthesisable Verilog and SystemVerilog, pipelines, clock domains, lint and synthesis checks using Yosys and Verilator.</p>
+            </div>
+            <footer class="pt-xs flex items-center justify-between gap-sm border-t border-outline-subtle">
+              <button type="button" data-course-id="rtl-design" class="js-view-syllabus inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change">
+                <span data-design-text-token="label-md">View syllabus</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </button>
+              <button type="button" data-action="open-demo" data-course="RTL Design" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+            </footer>
+          </article>
+
+          <!-- Course 3 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface text-on-surface border border-outline-subtle rounded-DEFAULT p-lg flex flex-col justify-between gap-md hover:border-outline transition-colors duration-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm text-crimson tabular-nums" data-design-text-token="mono-sm">COURSE 3 · 6–8 MONTHS</span>
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">I2C VIP</span>
+              </header>
+              <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Design Verification</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">SystemVerilog testbenches, constrained-random coverage, UVM and assertions using cocotb, pyuvm and EDA Playground.</p>
+            </div>
+            <footer class="pt-xs flex items-center justify-between gap-sm border-t border-outline-subtle">
+              <button type="button" data-course-id="design-verification" class="js-view-syllabus inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change">
+                <span data-design-text-token="label-md">View syllabus</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </button>
+              <button type="button" data-action="open-demo" data-course="Design Verification" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+            </footer>
+          </article>
+
+          <!-- Course 4 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface text-on-surface border border-outline-subtle rounded-DEFAULT p-lg flex flex-col justify-between gap-md hover:border-outline transition-colors duration-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm text-crimson tabular-nums" data-design-text-token="mono-sm">COURSE 4 · 6–8 MONTHS</span>
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Sky130 PDK</span>
+              </header>
+              <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Analog Circuit Design</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Transistor basics, amplifiers, biasing, op-amps and schematic-to-layout with ngspice, Xschem, Magic and KLayout.</p>
+            </div>
+            <footer class="pt-xs flex items-center justify-between gap-sm border-t border-outline-subtle">
+              <button type="button" data-course-id="analog-design" class="js-view-syllabus inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change">
+                <span data-design-text-token="label-md">View syllabus</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </button>
+              <button type="button" data-action="open-demo" data-course="Analog Circuit Design" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- Demo Videos Section (YouTube Uploads) -->
+      <section id="demo-videos" class="max-w-5xl mx-auto px-page-x pb-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-md mb-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Demo Videos · YouTube</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Watch free demo classes</h2>
+            <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Sample RTL, verification, digital, and analog sessions uploaded on YouTube.</p>
+          </div>
+          <button type="button" data-action="open-upload-video" class="shrink-0 inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-btn bg-surface text-crimson border border-crimson hover:bg-blush transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">video_call</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Upload YouTube Video</span>
+          </button>
+        </div>
+
+        <div id="demo-video-filters" class="flex flex-wrap items-center gap-xs mb-md">
+          <button type="button" data-video-filter="All" class="js-video-filter px-md py-1.5 rounded-btn bg-crimson text-on-crimson font-label text-label-sm">All</button>
+          <button type="button" data-video-filter="Digital Design" class="js-video-filter px-md py-1.5 rounded-btn bg-blush text-on-blush hover:bg-surface-container-high font-label text-label-sm">Digital Design</button>
+          <button type="button" data-video-filter="RTL Design" class="js-video-filter px-md py-1.5 rounded-btn bg-blush text-on-blush hover:bg-surface-container-high font-label text-label-sm">RTL Design</button>
+          <button type="button" data-video-filter="Design Verification" class="js-video-filter px-md py-1.5 rounded-btn bg-blush text-on-blush hover:bg-surface-container-high font-label text-label-sm">Verification</button>
+          <button type="button" data-video-filter="Analog Design" class="js-video-filter px-md py-1.5 rounded-btn bg-blush text-on-blush hover:bg-surface-container-high font-label text-label-sm">Analog</button>
+        </div>
+
+        <div id="demo-videos-grid" class="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
+          <!-- Populated dynamically from /api/catalog -->
+        </div>
+      </section>
+
+      <!-- Announcements & Flyer / Poster / Notes Uploads -->
+      <section id="announcements" class="max-w-5xl mx-auto px-page-x pb-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-md mb-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Announcements &amp; Flyers</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Notices, posters &amp; study notes</h2>
+            <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Batch updates, downloadable flyers, posters, and quick reference notes published by the admin.</p>
+          </div>
+          <button type="button" data-action="open-upload-announcement" class="shrink-0 inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-btn bg-surface text-crimson border border-crimson hover:bg-blush transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Upload Flyer / Notice</span>
+          </button>
+        </div>
+
+        <div id="announcements-grid" class="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
+          <!-- Populated dynamically from /api/catalog -->
+        </div>
+      </section>
+
+      <!-- Real Projects & Career Add-ons -->
+      <section id="proof" class="max-w-5xl mx-auto px-page-x pb-2xl">
+        <div class="flex flex-col gap-xs mb-lg">
+          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Real-Time Projects</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Project first, then certificate</h2>
+          <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Every course ends with an industry-reviewed project and a verified certificate with a public ID.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+          <article data-project-id="spi-controller" class="js-view-project cursor-pointer bg-blush border-t-2 border-crimson p-lg flex flex-col justify-between gap-sm hover:bg-surface-container-high transition-colors duration-state-change">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">RTL Design Project</span>
+              <h3 class="font-headline text-headline-sm text-on-blush" data-design-text-token="headline-sm">SPI Controller</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">A complete synthesisable controller design that students build, lint, and test.</p>
+            </div>
+            <span class="inline-flex items-center gap-xs font-label text-label-md text-crimson pt-xs">
+              <span>Inspect specs &amp; RTL</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </span>
+          </article>
+
+          <article data-project-id="i2c-vip" class="js-view-project cursor-pointer bg-blush border-t-2 border-crimson p-lg flex flex-col justify-between gap-sm hover:bg-surface-container-high transition-colors duration-state-change">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Verification Project</span>
+              <h3 class="font-headline text-headline-sm text-on-blush" data-design-text-token="headline-sm">I2C Verification IP</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Reusable verification IP with constrained-random tests and protocol coverage.</p>
+            </div>
+            <span class="inline-flex items-center gap-xs font-label text-label-md text-crimson pt-xs">
+              <span>Inspect specs &amp; SVA</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </span>
+          </article>
+        </div>
+
+        <div id="career" class="mt-md bg-surface border border-outline-subtle rounded-DEFAULT p-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Free With Every Course</span>
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Career add-ons with mentors</h3>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Soft skills, ATS-friendly resume review, GitHub portfolio, LinkedIn profile, and mock interviews included at no extra cost.</p>
+          </div>
+          <button type="button" data-action="open-career-addons" class="shrink-0 inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change">
+            <span>View program</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Industry Faculty -->
+      <section id="faculty" class="max-w-5xl mx-auto px-page-x pb-2xl">
+        <div class="flex flex-col gap-xs mb-lg">
+          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Faculty</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Taught by industry expert</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+          <article data-action="open-faculty" role="button" tabindex="0" class="cursor-pointer bg-surface border border-outline-subtle rounded-DEFAULT p-lg flex items-center gap-md hover:border-crimson transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+            <div class="w-12 h-12 rounded-full bg-blush text-crimson inline-flex items-center justify-center shrink-0">
+              <span class="font-headline text-title-md" data-design-text-token="title-md">S</span>
+            </div>
+            <div class="flex flex-col gap-xs min-w-0">
+              <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Swarnava Ghosh</h3>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Senior RTL Engineer · 8 yrs</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Student Login, Admin Login & Payment Portal -->
+      <section id="portals" class="max-w-5xl mx-auto px-page-x pb-2xl">
+        <div class="flex flex-col gap-xs mb-lg">
+          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Portals &amp; Fee Payment</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Student login, admin &amp; payment scanner</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
+          <!-- Student Login Card -->
+          <article class="h-full bg-surface text-on-surface border border-outline-subtle rounded-DEFAULT p-lg flex flex-col justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Student Portal</span>
+              <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Student Login</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Track your enrolled course modules, view demo bookings, payment receipts, and verified certificates.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-sm pt-xs border-t border-outline-subtle">
+              <button type="button" data-action="open-student-login" class="inline-flex items-center gap-xs px-md py-2 rounded-btn bg-crimson text-on-crimson hover:bg-deep-crimson font-label text-label-md transition-colors">
+                <span>Student Login</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">login</span>
+              </button>
+              <button type="button" data-action="open-student-register" class="font-label text-label-md text-crimson hover:text-deep-crimson transition-colors">Register</button>
+            </div>
+          </article>
+
+          <!-- Admin Login Card -->
+          <article class="h-full bg-blush text-on-blush border-t-2 border-crimson p-lg flex flex-col justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Institute Console</span>
+              <h3 class="font-headline text-headline-sm text-on-blush" data-design-text-token="headline-sm">Admin Login</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Upload YouTube demo videos, publish announcements, upload flyers/posters/notes, and verify fee payments.</p>
+            </div>
+            <div class="pt-xs border-t border-outline-subtle">
+              <button type="button" data-action="open-admin-login" class="inline-flex items-center gap-xs px-md py-2 rounded-btn bg-surface text-crimson border border-crimson hover:bg-surface-container-high font-label text-label-md transition-colors">
+                <span>Admin Login</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">admin_panel_settings</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Payment Portal Card -->
+          <article class="h-full bg-deep-crimson text-on-deep-crimson rounded-DEFAULT p-lg flex flex-col justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm uppercase text-blush" data-design-text-token="label-sm">Admissions Fee</span>
+              <h3 class="font-headline text-headline-sm text-on-deep-crimson" data-design-text-token="headline-sm">Payment Portal</h3>
+              <p class="font-body text-body-md text-blush" data-design-text-token="body-md">Pay tuition directly using our instant UPI QR scanner and submit your UTR receipt for verification.</p>
+            </div>
+            <div class="pt-xs border-t border-on-deep-crimson/20">
+              <button type="button" data-action="open-payment" class="inline-flex items-center gap-xs font-label text-label-md text-on-deep-crimson underline underline-offset-4 hover:text-blush transition-colors">
+                <span>Open QR Payment Scanner</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">qr_code_scanner</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Talk to a Counsellor CTA -->
+      <section id="counsellor" class="max-w-5xl mx-auto px-page-x pb-2xl">
+        <div class="bg-blush border-t-2 border-crimson p-lg md:p-xl flex flex-col md:flex-row md:items-center md:justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Admissions &amp; Demo</span>
+            <h2 class="font-headline text-headline-md text-on-blush" data-design-text-token="headline-md">Book a free demo class</h2>
+            <p class="font-body text-body-md text-on-surface-variant max-w-prose" data-design-text-token="body-md">Speak with a VLSI counsellor to choose your track and join the next live demo.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-sm shrink-0">
+            <!-- COMPONENT: button-primary -->
+            <button type="button" data-action="open-demo" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm px-lg py-3 rounded-btn bg-crimson text-on-crimson hover:bg-deep-crimson transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">WhatsApp counsellor</span>
+            </button>
+
+            <!-- COMPONENT: button-secondary -->
+            <a href="tel:+917596950964" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm px-lg py-3 rounded-btn bg-surface text-crimson border border-crimson hover:bg-blush transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Call us</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer (contact, social links, policies only) -->
+    <footer class="border-t border-outline-subtle bg-surface">
+      <div class="max-w-5xl mx-auto px-page-x py-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Electronics VLSI Institute</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">admissions@electronicsvlsi.edu · +91&nbsp;7596&nbsp;950&nbsp;964</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-lg">
+          <button type="button" data-action="open-verify" class="font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change" data-design-text-token="label-md">Verify Certificate</button>
+          <button type="button" data-action="open-terms" class="font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change" data-design-text-token="label-md">Terms &amp; Privacy</button>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-center justify-center p-md bg-ink/50 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-panel" class="modal-backdrop w-full max-w-2xl max-h-[90vh] bg-surface border border-outline rounded-lg shadow-xl flex flex-col overflow-hidden">
+      <header class="px-lg py-md border-b border-outline-subtle flex items-center justify-between gap-md bg-surface shrink-0">
+        <div class="min-w-0">
+          <span id="modal-kicker" class="block font-label text-label-sm uppercase text-crimson"></span>
+          <h2 id="modal-title" class="font-headline text-headline-md text-on-surface truncate"></h2>
+        </div>
+        <button id="modal-close" type="button" aria-label="Close modal" class="w-9 h-9 rounded-btn inline-flex items-center justify-center text-on-surface-variant hover:bg-blush hover:text-crimson transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div id="modal-body" class="p-lg overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-root" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm bg-ink text-white px-md py-sm rounded-btn shadow-lg border-l-4 border-crimson flex items-center gap-sm" role="status" aria-live="polite">
+    <span id="toast-icon" class="material-symbols-outlined text-[18px] text-blush" aria-hidden="true">check_circle</span>
+    <span id="toast-message" class="font-body text-body-sm"></span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
