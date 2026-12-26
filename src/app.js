@@ -50,6 +50,26 @@ function sendJson(res, statusCode, payload, extraHeaders = {}) {
 }
 
 function readJsonBody(req, maxBytes = 1024 * 1024) {
+  if (req.body !== undefined) {
+    try {
+      if (Buffer.isBuffer(req.body)) {
+        if (req.body.length > maxBytes) return Promise.reject(new Error('PAYLOAD_TOO_LARGE'));
+        const raw = req.body.toString('utf8').trim();
+        return Promise.resolve(raw ? JSON.parse(raw) : {});
+      }
+      if (typeof req.body === 'string') {
+        if (Buffer.byteLength(req.body, 'utf8') > maxBytes) return Promise.reject(new Error('PAYLOAD_TOO_LARGE'));
+        const raw = req.body.trim();
+        return Promise.resolve(raw ? JSON.parse(raw) : {});
+      }
+      if (req.body && typeof req.body === 'object') {
+        return Promise.resolve(req.body);
+      }
+      return Promise.resolve({});
+    } catch {
+      return Promise.reject(new Error('INVALID_JSON'));
+    }
+  }
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
@@ -229,7 +249,7 @@ function createHandler(db, options = {}) {
   const uploadsDir = options.uploadsDir || DEFAULT_UPLOADS_DIR;
   return async (req, res) => {
     try {
-      const url = new URL(req.url, 'http://localhost');
+      const url = new URL(req.url || '/', 'http://localhost');
       const pathname = url.pathname;
       const method = req.method.toUpperCase();
 
