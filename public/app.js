@@ -87,8 +87,7 @@
   function updateAuthButton() {
     if (state.user) {
       const firstName = state.user.name.split(' ')[0];
-      const badge = state.user.role === 'admin' ? 'Admin' : 'Portal';
-      els.headerAuthBtn.textContent = `${firstName} · ${badge}`;
+      els.headerAuthBtn.textContent = `${firstName} · Portal`;
       els.headerAuthBtn.classList.add('bg-blush', 'text-crimson');
     } else {
       els.headerAuthBtn.textContent = 'Login';
@@ -102,7 +101,6 @@
 
   function renderDemoVideos() {
     if (!els.demoVideosGrid) return;
-    const isAdmin = state.user && state.user.role === 'admin';
     const allVideos = state.catalog.demoVideos || [];
     const videos = state.videoFilter === 'All'
       ? allVideos
@@ -114,15 +112,15 @@
           <div>
             <span class="font-label text-label-sm uppercase text-crimson">YouTube Demo Library</span>
             <h3 class="font-headline text-headline-sm text-on-blush mt-xs">${allVideos.length === 0 ? 'No demo videos uploaded yet' : `No videos under "${esc(state.videoFilter)}"`}</h3>
-            <p class="font-body text-body-md text-on-surface-variant mt-xs">Admins can paste any YouTube lecture URL to publish free demo classes directly here.</p>
+            <p class="font-body text-body-md text-on-surface-variant mt-xs">Free sample lectures for digital, RTL, verification, and analog courses will appear here.</p>
           </div>
-          <button type="button" id="empty-upload-video-btn" class="shrink-0 px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">
-            ${isAdmin ? '+ Upload YouTube Video' : 'Admin Login to Upload'}
+          <button type="button" id="empty-book-demo-btn" class="shrink-0 px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">
+            Book Free Demo Class
           </button>
         </div>
       `;
-      const btn = document.getElementById('empty-upload-video-btn');
-      if (btn) btn.addEventListener('click', openUploadVideoModal);
+      const btn = document.getElementById('empty-book-demo-btn');
+      if (btn) btn.addEventListener('click', () => openDemoModal(state.videoFilter !== 'All' ? state.videoFilter : ''));
       return;
     }
 
@@ -149,7 +147,7 @@
             <span>Watch demo</span>
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_circle</span>
           </button>
-          ${isAdmin ? `<button type="button" data-delete-video="${v.id}" class="js-delete-video font-label text-label-sm text-error hover:underline">Delete</button>` : `<a href="${esc(v.youtube_url)}" target="_blank" rel="noopener noreferrer" class="font-label text-label-sm text-on-surface-variant hover:text-crimson">YouTube ↗</a>`}
+          <a href="${esc(v.youtube_url)}" target="_blank" rel="noopener noreferrer" class="font-label text-label-sm text-on-surface-variant hover:text-crimson">YouTube ↗</a>
         </footer>
       </article>
     `).join('');
@@ -198,96 +196,18 @@
     document.getElementById('player-enrol-btn').addEventListener('click', () => openEnrolModal());
   }
 
-  function openUploadVideoModal() {
-    if (!state.user || state.user.role !== 'admin') {
-      showToast('Please sign in as Admin to upload demo videos.');
-      return openAuthOrPortalModal('admin', openUploadVideoModal);
-    }
-
-    const html = `
-      <form id="upload-video-form" class="flex flex-col gap-md">
-        <p class="font-body text-body-md text-on-surface-variant">Paste any YouTube video URL (watch, youtu.be share link, shorts, or embed link) to publish it to the Demo Videos section.</p>
-        <label class="flex flex-col gap-xs">
-          <span class="font-label text-label-sm uppercase text-on-surface-variant">Video Title *</span>
-          <input name="title" type="text" required placeholder="e.g., Synthesisable Verilog FSM & SPI Walkthrough" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
-        </label>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
-          <label class="flex flex-col gap-xs">
-            <span class="font-label text-label-sm uppercase text-on-surface-variant">Course Category *</span>
-            <select name="courseTag" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
-              <option>Digital Design</option>
-              <option selected>RTL Design</option>
-              <option>Design Verification</option>
-              <option>Analog Design</option>
-              <option>University Core</option>
-            </select>
-          </label>
-          <label class="flex flex-col gap-xs">
-            <span class="font-label text-label-sm uppercase text-on-surface-variant">Duration (Optional)</span>
-            <input name="duration" type="text" placeholder="e.g., 18:40" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
-          </label>
-        </div>
-        <label class="flex flex-col gap-xs">
-          <span class="font-label text-label-sm uppercase text-on-surface-variant">YouTube URL or Video ID *</span>
-          <input name="youtubeUrl" type="text" required placeholder="https://www.youtube.com/watch?v=..." class="rounded-btn border-outline focus:border-crimson focus:ring-crimson font-mono text-body-sm">
-        </label>
-        <label class="flex flex-col gap-xs">
-          <span class="font-label text-label-sm uppercase text-on-surface-variant">Short Summary (Optional)</span>
-          <textarea name="description" rows="2" placeholder="Topics covered in this demo session..." class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md"></textarea>
-        </label>
-        <div id="upload-video-error" class="hidden text-body-sm text-error bg-blush px-md py-sm rounded-btn"></div>
-        <div class="flex justify-end gap-sm pt-xs">
-          <button type="button" id="upload-video-cancel" class="px-md py-2 rounded-btn border border-outline text-on-surface font-label text-label-md hover:bg-blush">Cancel</button>
-          <button type="submit" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Publish Demo Video</button>
-        </div>
-      </form>
-    `;
-
-    openModal('Admin · Demo Videos', 'Upload YouTube Demo Video', html);
-    document.getElementById('upload-video-cancel').addEventListener('click', closeModal);
-
-    const form = document.getElementById('upload-video-form');
-    const errBox = document.getElementById('upload-video-error');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      errBox.classList.add('hidden');
-      const fd = new FormData(form);
-      try {
-        const data = await api('/api/demo-videos', {
-          method: 'POST',
-          body: JSON.stringify(Object.fromEntries(fd.entries()))
-        });
-        state.catalog.demoVideos = [data.video, ...(state.catalog.demoVideos || [])];
-        renderDemoVideos();
-        closeModal();
-        showToast('YouTube demo video published!');
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove('hidden');
-      }
-    });
-  }
-
   function renderAnnouncements() {
     if (!els.announcementsGrid) return;
-    const isAdmin = state.user && state.user.role === 'admin';
     const items = state.catalog.announcements || [];
 
     if (items.length === 0) {
       els.announcementsGrid.innerHTML = `
-        <div class="md:col-span-2 bg-blush border-t-2 border-crimson p-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-md">
-          <div>
-            <span class="font-label text-label-sm uppercase text-crimson">Notice Board</span>
-            <h3 class="font-headline text-headline-sm text-on-blush mt-xs">No announcements or flyers yet</h3>
-            <p class="font-body text-body-md text-on-surface-variant mt-xs">Admin can post batch notices and upload posters, flyers, or study notes here.</p>
-          </div>
-          <button type="button" id="empty-upload-notice-btn" class="shrink-0 px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">
-            ${isAdmin ? '+ Upload Flyer / Notice' : 'Admin Login to Post'}
-          </button>
+        <div class="md:col-span-2 bg-blush border-t-2 border-crimson p-lg flex flex-col gap-xs">
+          <span class="font-label text-label-sm uppercase text-crimson">Notice Board</span>
+          <h3 class="font-headline text-headline-sm text-on-blush mt-xs">No announcements or flyers yet</h3>
+          <p class="font-body text-body-md text-on-surface-variant mt-xs">Batch notices, posters, flyers, and study notes will be published here.</p>
         </div>
       `;
-      const btn = document.getElementById('empty-upload-notice-btn');
-      if (btn) btn.addEventListener('click', openUploadAnnouncementModal);
       return;
     }
 
@@ -322,7 +242,6 @@
                 </a>
               ` : '<span class="font-label text-label-sm text-on-surface-variant">Official Notice</span>'}
             </div>
-            ${isAdmin ? `<button type="button" data-delete-announcement="${a.id}" class="js-delete-announcement font-label text-label-sm text-error hover:underline">Delete</button>` : ''}
           </footer>
         </article>
       `;
@@ -377,101 +296,6 @@
       </div>
     `;
     openModal(item.category, item.title, html, true);
-  }
-
-  function openUploadAnnouncementModal() {
-    if (!state.user || state.user.role !== 'admin') {
-      showToast('Please sign in as Admin to upload flyers, posters, or notes.');
-      return openAuthOrPortalModal('admin', openUploadAnnouncementModal);
-    }
-
-    const html = `
-      <form id="upload-notice-form" class="flex flex-col gap-md">
-        <p class="font-body text-body-md text-on-surface-variant">Publish an institute announcement and optionally attach a flyer, poster (PNG/JPG/WEBP/SVG), PDF brochure, or study notes (TXT/MD, up to 8 MB).</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
-          <label class="flex flex-col gap-xs">
-            <span class="font-label text-label-sm uppercase text-on-surface-variant">Title *</span>
-            <input name="title" type="text" required placeholder="e.g., Weekend UVM Workshop Poster" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
-          </label>
-          <label class="flex flex-col gap-xs">
-            <span class="font-label text-label-sm uppercase text-on-surface-variant">Category *</span>
-            <select name="category" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
-              <option>Flyer</option>
-              <option>Poster</option>
-              <option>Notes</option>
-              <option>Announcement</option>
-            </select>
-          </label>
-        </div>
-        <label class="flex flex-col gap-xs">
-          <span class="font-label text-label-sm uppercase text-on-surface-variant">Details / Description *</span>
-          <textarea name="body" rows="3" required placeholder="Key dates, eligibility, or summary of attached notes..." class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md"></textarea>
-        </label>
-        <label class="flex flex-col gap-xs">
-          <span class="font-label text-label-sm uppercase text-on-surface-variant">Attach Flyer / Poster / PDF / Notes (Optional)</span>
-          <input id="notice-file-input" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt,.md" class="block w-full text-body-sm text-on-surface-variant file:mr-md file:py-2 file:px-md file:rounded-btn file:border-0 file:bg-blush file:text-crimson file:font-label file:text-label-md hover:file:bg-surface-container-high">
-        </label>
-        <label class="flex items-center gap-sm cursor-pointer">
-          <input name="pinned" type="checkbox" class="rounded-sm text-crimson focus:ring-crimson border-outline">
-          <span class="font-body text-body-sm text-on-surface">Pin this notice to the top</span>
-        </label>
-        <div id="upload-notice-error" class="hidden text-body-sm text-error bg-blush px-md py-sm rounded-btn"></div>
-        <div class="flex justify-end gap-sm pt-xs">
-          <button type="button" id="upload-notice-cancel" class="px-md py-2 rounded-btn border border-outline text-on-surface font-label text-label-md hover:bg-blush">Cancel</button>
-          <button type="submit" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Publish Now</button>
-        </div>
-      </form>
-    `;
-
-    openModal('Admin · Announcements & Flyers', 'Post Notice or Upload Flyer / Notes', html);
-    document.getElementById('upload-notice-cancel').addEventListener('click', closeModal);
-
-    const form = document.getElementById('upload-notice-form');
-    const fileInput = document.getElementById('notice-file-input');
-    const errBox = document.getElementById('upload-notice-error');
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      errBox.classList.add('hidden');
-      const fd = new FormData(form);
-      const payload = {
-        title: fd.get('title'),
-        category: fd.get('category'),
-        body: fd.get('body'),
-        pinned: form.querySelector('input[name="pinned"]').checked
-      };
-
-      const file = fileInput.files && fileInput.files[0];
-      if (file) {
-        if (file.size > 8 * 1024 * 1024) {
-          errBox.textContent = 'File must be 8 MB or smaller.';
-          errBox.classList.remove('hidden');
-          return;
-        }
-        payload.fileName = file.name;
-        payload.mimeType = file.type;
-        payload.dataBase64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(new Error('Failed to read selected file.'));
-          reader.readAsDataURL(file);
-        });
-      }
-
-      try {
-        const data = await api('/api/announcements', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        state.catalog.announcements = [data.announcement, ...(state.catalog.announcements || [])];
-        renderAnnouncements();
-        closeModal();
-        showToast('Announcement published!');
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove('hidden');
-      }
-    });
   }
 
   // --- Payment Portal with UPI QR Scanner ---
@@ -630,7 +454,7 @@
               <span class="font-mono text-mono-sm text-crimson">${esc(p.reference_code)}</span>
               <h3 class="font-headline text-headline-sm text-on-blush mt-xs">Payment Receipt Submitted</h3>
               <p class="font-body text-body-md text-on-surface-variant mt-xs">
-                Received UTR <strong>${esc(p.utr_number)}</strong> for <strong>${esc(p.course_title)}</strong> (<strong>₹${Number(p.amount_inr).toLocaleString('en-IN')}</strong>). Our admin team will verify your payment shortly.
+                Received UTR <strong>${esc(p.utr_number)}</strong> for <strong>${esc(p.course_title)}</strong> (<strong>₹${Number(p.amount_inr).toLocaleString('en-IN')}</strong>). Our admissions team will verify your payment shortly.
               </p>
             </div>
             <div class="flex justify-end gap-sm">
@@ -700,8 +524,12 @@
 
         <div class="pt-md border-t border-outline-subtle flex flex-wrap items-center justify-between gap-sm">
           <span class="font-body text-body-sm text-on-surface-variant">${esc(course.schedule)}</span>
-          <div class="flex flex-wrap gap-sm">
+          <div class="flex flex-wrap items-center gap-sm">
             <button type="button" id="modal-book-demo-btn" class="px-md py-2 rounded-btn border border-crimson text-crimson font-label text-label-md hover:bg-blush transition-colors">Book Free Demo</button>
+            <button type="button" id="modal-pay-course-btn" class="inline-flex items-center gap-xs px-md py-2 rounded-btn border border-crimson bg-blush text-crimson font-label text-label-md hover:bg-surface-container-high transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">qr_code_scanner</span>
+              <span>Pay Fees (QR)</span>
+            </button>
             <button type="button" id="modal-enrol-course-btn" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Enrol Now</button>
           </div>
         </div>
@@ -710,6 +538,7 @@
 
     openModal(course.code, course.title, html, true);
     document.getElementById('modal-book-demo-btn').addEventListener('click', () => openDemoModal(course.title));
+    document.getElementById('modal-pay-course-btn').addEventListener('click', () => openPaymentModal(course.id));
     document.getElementById('modal-enrol-course-btn').addEventListener('click', () => openEnrolModal(course.id));
   }
 
@@ -1161,7 +990,7 @@
     document.getElementById('terms-ok-btn').addEventListener('click', closeModal);
   }
 
-  // --- Auth & Student / Admin Portals ---
+  // --- Auth & Student Portal ---
 
   async function openAuthOrPortalModal(initialTab = 'student', postLoginAction = null) {
     if (state.user) {
@@ -1175,17 +1004,13 @@
       <div class="flex flex-col gap-md">
         <div class="flex flex-wrap gap-sm border-b border-outline-subtle pb-sm">
           <button type="button" id="tab-student-signin" class="px-md py-1.5 rounded-btn font-label text-label-md">Student Login</button>
-          <button type="button" id="tab-admin-signin" class="px-md py-1.5 rounded-btn font-label text-label-md">Admin Login</button>
           <button type="button" id="tab-register" class="px-md py-1.5 rounded-btn font-label text-label-md">Create Account</button>
         </div>
 
         <form id="signin-form" class="flex flex-col gap-md">
-          <div id="signin-role-banner" class="bg-blush p-sm rounded-DEFAULT flex flex-wrap items-center justify-between gap-sm">
-            <span id="signin-role-hint" class="font-body text-body-sm text-on-surface-variant">Student Portal quick demo:</span>
-            <div class="flex gap-xs">
-              <button type="button" id="fill-demo-student" class="px-sm py-xs rounded-sm bg-surface border border-crimson text-crimson font-label text-label-sm hover:bg-surface-container-high">Demo Student</button>
-              <button type="button" id="fill-demo-admin" class="px-sm py-xs rounded-sm bg-surface border border-crimson text-crimson font-label text-label-sm hover:bg-surface-container-high">Demo Admin</button>
-            </div>
+          <div class="bg-blush p-sm rounded-DEFAULT flex flex-wrap items-center justify-between gap-sm">
+            <span class="font-body text-body-sm text-on-surface-variant">Student Portal quick demo access:</span>
+            <button type="button" id="fill-demo-student" class="px-sm py-xs rounded-sm bg-surface border border-crimson text-crimson font-label text-label-sm hover:bg-surface-container-high">Demo Student</button>
           </div>
           <label class="flex flex-col gap-xs">
             <span class="font-label text-label-sm uppercase text-on-surface-variant">Email *</span>
@@ -1196,7 +1021,7 @@
             <input name="password" type="password" required placeholder="••••••••" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
           </label>
           <div id="signin-error" class="hidden text-body-sm text-error bg-blush px-md py-sm rounded-btn"></div>
-          <button type="submit" id="signin-submit-btn" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Sign In to Portal</button>
+          <button type="submit" id="signin-submit-btn" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Sign In as Student</button>
         </form>
 
         <form id="register-form" class="hidden flex-col gap-md">
@@ -1224,26 +1049,18 @@
       </div>
     `;
 
-    openModal('Student & Admin Portals', 'Sign In to Electronics VLSI', html);
+    openModal('Student Portal', 'Sign In to Electronics VLSI', html);
 
     const tabStudent = document.getElementById('tab-student-signin');
-    const tabAdmin = document.getElementById('tab-admin-signin');
     const tabReg = document.getElementById('tab-register');
     const signInForm = document.getElementById('signin-form');
     const regForm = document.getElementById('register-form');
-    const roleHint = document.getElementById('signin-role-hint');
-    const submitBtn = document.getElementById('signin-submit-btn');
     const demoStudentBtn = document.getElementById('fill-demo-student');
-    const demoAdminBtn = document.getElementById('fill-demo-admin');
-
-    let currentAuthMode = 'student';
 
     function setTab(mode) {
-      currentAuthMode = mode;
       const activeCls = 'px-md py-1.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md';
       const inactiveCls = 'px-md py-1.5 rounded-btn bg-blush text-on-blush font-label text-label-md';
-      tabStudent.className = mode === 'student' ? activeCls : inactiveCls;
-      tabAdmin.className = mode === 'admin' ? activeCls : inactiveCls;
+      tabStudent.className = mode === 'register' ? inactiveCls : activeCls;
       tabReg.className = mode === 'register' ? activeCls : inactiveCls;
 
       if (mode === 'register') {
@@ -1256,35 +1073,15 @@
       signInForm.classList.remove('hidden');
       regForm.classList.add('hidden');
       regForm.classList.remove('flex');
-
-      if (mode === 'admin') {
-        roleHint.textContent = 'Admin Console access (videos, flyers, notes & payments):';
-        signInForm.email.placeholder = 'admin@electronicsvlsi.edu';
-        submitBtn.textContent = 'Sign In as Admin';
-        demoAdminBtn.classList.remove('hidden');
-        demoStudentBtn.classList.add('hidden');
-      } else {
-        roleHint.textContent = 'Student Portal quick demo access:';
-        signInForm.email.placeholder = 'student@electronicsvlsi.edu';
-        submitBtn.textContent = 'Sign In as Student';
-        demoStudentBtn.classList.remove('hidden');
-        demoAdminBtn.classList.add('hidden');
-      }
     }
 
-    setTab(initialTab);
+    setTab(initialTab === 'register' ? 'register' : 'student');
     tabStudent.addEventListener('click', () => setTab('student'));
-    tabAdmin.addEventListener('click', () => setTab('admin'));
     tabReg.addEventListener('click', () => setTab('register'));
 
     demoStudentBtn.addEventListener('click', () => {
       signInForm.email.value = 'student@electronicsvlsi.edu';
       signInForm.password.value = 'vlsi2026';
-    });
-
-    demoAdminBtn.addEventListener('click', () => {
-      signInForm.email.value = 'admin@electronicsvlsi.edu';
-      signInForm.password.value = 'admin2026';
     });
 
     signInForm.addEventListener('submit', async (e) => {
@@ -1299,10 +1096,6 @@
             password: signInForm.password.value
           })
         });
-        if (currentAuthMode === 'admin' && data.user.role !== 'admin') {
-          await api('/api/auth/logout', { method: 'POST' });
-          throw new Error('This account is not an Admin account. Switch to Student Login or use Admin credentials.');
-        }
         state.user = data.user;
         updateAuthButton();
         showToast(`Signed in as ${data.user.name}`);
@@ -1344,7 +1137,6 @@
       const data = await api('/api/student/dashboard');
       state.user = data.user;
       updateAuthButton();
-      const isAdmin = data.user.role === 'admin';
 
       const enrollHtml = data.enrollments.length
         ? data.enrollments.map((enr) => {
@@ -1415,30 +1207,18 @@
           `).join('')
         : '<p class="font-body text-body-sm text-on-surface-variant">Complete a capstone project to earn a verified certificate with a public ID.</p>';
 
-      let adminHtml = '';
+      let overviewHtml = '';
       if (data.facultyOverview) {
         const payList = (data.facultyOverview.recentPayments || []).map((p) => `
           <li class="flex flex-wrap items-center justify-between gap-xs border-b border-outline-subtle pb-1.5">
             <span><strong>${esc(p.student_name)}</strong> · ₹${Number(p.amount_inr).toLocaleString('en-IN')} · UTR <span class="font-mono">${esc(p.utr_number)}</span> (${esc(p.status)})</span>
-            ${isAdmin && p.status !== 'verified' ? `
-              <span class="flex gap-xs">
-                <button type="button" data-verify-pay="${p.id}" data-pay-status="verified" class="js-verify-payment px-2 py-0.5 rounded-sm bg-crimson text-on-crimson font-label text-label-sm">Verify</button>
-                <button type="button" data-verify-pay="${p.id}" data-pay-status="rejected" class="js-verify-payment px-2 py-0.5 rounded-sm border border-outline text-error font-label text-label-sm">Reject</button>
-              </span>
-            ` : ''}
           </li>
         `).join('') || '<li class="text-on-surface-variant">No payment submissions yet.</li>';
 
-        adminHtml = `
+        overviewHtml = `
           <div class="border-t border-outline-subtle pt-md flex flex-col gap-md">
             <div class="flex flex-wrap items-center justify-between gap-sm">
-              <h3 class="font-headline text-title-md text-crimson">${isAdmin ? 'Admin Console' : 'Faculty & Admissions Overview'}</h3>
-              ${isAdmin ? `
-                <div class="flex flex-wrap gap-xs">
-                  <button type="button" id="admin-upload-video-btn" class="px-md py-1.5 rounded-btn bg-crimson text-on-crimson font-label text-label-sm hover:bg-deep-crimson">+ Upload YouTube Video</button>
-                  <button type="button" id="admin-upload-notice-btn" class="px-md py-1.5 rounded-btn border border-crimson text-crimson font-label text-label-sm hover:bg-blush">+ Upload Flyer / Notes</button>
-                </div>
-              ` : ''}
+              <h3 class="font-headline text-title-md text-crimson">Faculty &amp; Admissions Overview</h3>
             </div>
 
             <div class="bg-blush/60 p-md rounded-DEFAULT">
@@ -1479,26 +1259,24 @@
             </div>
           </div>
 
-          ${adminHtml}
+          ${overviewHtml}
 
-          ${!isAdmin ? `
-            <div class="flex flex-col gap-sm">
-              <h3 class="font-headline text-title-md text-on-surface">Active Enrolments &amp; Module Progress</h3>
-              ${enrollHtml}
-            </div>
-            <div class="flex flex-col gap-sm">
-              <h3 class="font-headline text-title-md text-on-surface">Fee Payment Receipts</h3>
-              ${paymentsHtml}
-            </div>
-            <div class="flex flex-col gap-sm">
-              <h3 class="font-headline text-title-md text-on-surface">Verified Certificates</h3>
-              ${certHtml}
-            </div>
-          ` : ''}
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-headline text-title-md text-on-surface">Active Enrolments &amp; Module Progress</h3>
+            ${enrollHtml}
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-headline text-title-md text-on-surface">Fee Payment Receipts</h3>
+            ${paymentsHtml}
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-headline text-title-md text-on-surface">Verified Certificates</h3>
+            ${certHtml}
+          </div>
         </div>
       `;
 
-      els.modalTitle.textContent = `${data.user.name} — ${isAdmin ? 'Admin Console' : 'Student Portal'}`;
+      els.modalTitle.textContent = `${data.user.name} — Student Portal`;
       els.modalBody.innerHTML = bodyHtml;
 
       document.getElementById('portal-pay-btn').addEventListener('click', () => openPaymentModal());
@@ -1508,34 +1286,12 @@
       const emptyPayBtn = document.getElementById('portal-pay-cta');
       if (emptyPayBtn) emptyPayBtn.addEventListener('click', () => openPaymentModal());
 
-      const adminVidBtn = document.getElementById('admin-upload-video-btn');
-      if (adminVidBtn) adminVidBtn.addEventListener('click', openUploadVideoModal);
-      const adminNotBtn = document.getElementById('admin-upload-notice-btn');
-      if (adminNotBtn) adminNotBtn.addEventListener('click', openUploadAnnouncementModal);
-
       document.getElementById('portal-logout').addEventListener('click', async () => {
         await api('/api/auth/logout', { method: 'POST' });
         state.user = null;
         updateAuthButton();
         closeModal();
         showToast('Signed out.');
-      });
-
-      els.modalBody.querySelectorAll('.js-verify-payment').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const payId = btn.getAttribute('data-verify-pay');
-          const status = btn.getAttribute('data-pay-status');
-          try {
-            await api(`/api/admin/payments/${payId}/verify`, {
-              method: 'POST',
-              body: JSON.stringify({ status })
-            });
-            showToast(`Payment marked ${status}.`);
-            openPortalModal();
-          } catch (err) {
-            showToast(err.message, true);
-          }
-        });
       });
 
       els.modalBody.querySelectorAll('.js-progress-toggle').forEach((cb) => {
@@ -1628,24 +1384,12 @@
       el.addEventListener('click', () => openAuthOrPortalModal('student'));
     });
 
-    document.querySelectorAll('[data-action="open-admin-login"]').forEach((el) => {
-      el.addEventListener('click', () => openAuthOrPortalModal('admin'));
-    });
-
     document.querySelectorAll('[data-action="open-student-register"]').forEach((el) => {
       el.addEventListener('click', () => openAuthOrPortalModal('register'));
     });
 
-    document.querySelectorAll('[data-action="open-upload-video"]').forEach((el) => {
-      el.addEventListener('click', openUploadVideoModal);
-    });
-
-    document.querySelectorAll('[data-action="open-upload-announcement"]').forEach((el) => {
-      el.addEventListener('click', openUploadAnnouncementModal);
-    });
-
     document.querySelectorAll('[data-action="open-payment"]').forEach((el) => {
-      el.addEventListener('click', () => openPaymentModal());
+      el.addEventListener('click', () => openPaymentModal(el.getAttribute('data-course-id') || 'rtl-design'));
     });
 
     document.querySelectorAll('.js-video-filter').forEach((btn) => {

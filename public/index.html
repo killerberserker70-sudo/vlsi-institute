@@ -134,14 +134,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="#demo-videos" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Demos</a>
           <a href="#announcements" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Notices</a>
           <a href="#proof" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Projects</a>
-          <a href="#portals" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Portals</a>
+          <a href="#portals" class="font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Portal</a>
         </nav>
 
         <div class="flex items-center gap-sm shrink-0">
-          <button type="button" data-action="open-payment" class="hidden sm:inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson px-sm py-xs transition-colors duration-state-change rounded-btn" data-design-text-token="label-md">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">qr_code_scanner</span>
-            <span>Pay Fees</span>
-          </button>
           <button id="header-auth-btn" type="button" data-action="open-auth" class="font-label text-label-md text-on-surface hover:text-crimson px-sm py-xs transition-colors duration-state-change rounded-btn" data-design-text-token="label-md">Login</button>
           <!-- COMPONENT: button-primary-sm -->
           <button type="button" data-action="open-enrol" data-component-id="button-primary-sm" data-component-type="button" data-component-variant="primary-sm" class="inline-flex items-center justify-center px-md py-2 rounded-btn bg-crimson text-on-crimson hover:bg-deep-crimson transition-colors duration-state-change ease-state-change">
@@ -164,8 +160,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="#demo-videos" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Demo Videos</a>
           <a href="#announcements" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Notices &amp; Flyers</a>
           <a href="#proof" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Real Projects</a>
-          <a href="#portals" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Student &amp; Admin</a>
-          <button type="button" data-action="open-payment" class="text-left py-sm font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change" data-design-text-token="label-md">Pay Fees (QR)</button>
+          <a href="#portals" class="py-sm font-label text-label-md text-on-surface hover:text-crimson transition-colors duration-state-change" data-design-text-token="label-md">Student Portal</a>
         </nav>
       </div>
     </header>
@@ -202,7 +197,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <div class="md:col-span-5">
             <div class="rounded-DEFAULT overflow-hidden border border-outline-subtle bg-blush relative">
-              <img id="hero-img" src="https://lh3.googleusercontent.com/aida/ALJJyrCQy8ZWeWk2wccF8dAdX3WIuaHkLI_iVL0doBYTyD2BXalzHUL6aS6Q_aTBle10wzcFFJHmWtQIPmJX8xaamAfDAGAXIpwciNRKTVSftyzbfEHHxcxI6cROMqJ4JKehfxa_jxHf2AgkqGUSQISlxEcEWFJbZrCwe1KGEeUZl3-X7qccKJXBKVfaEa7Y9k1Qxt48GTbJ4N8bLyWrIgH_7OUF4pENdefqu_K2DjQu3--SmqSVd60iJIyu" alt="Silicon wafer and VLSI microchip die on an engineering workbench" class="w-full aspect-video object-cover block">
+              <img id="hero-img" src="/images/hero-silicon-wafer.jpg" alt="Silicon wafer and VLSI microchip die on an engineering workbench" class="w-full aspect-video object-cover block">
               <div id="hero-fallback" class="hidden w-full aspect-video bg-blush p-lg flex flex-col justify-between">
                 <div class="flex items-center justify-between text-crimson">
                   <span class="font-mono text-mono-sm">SKY130 · VERILATOR · UVM</span>
@@ -289,12 +284,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Digital Design Circuits</h3>
               <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Logic gates, combinational and sequential circuits, state machines, timing and metastability with Icarus Verilog and GTKWave.</p>
             </div>
-            <footer class="pt-xs flex items-center justify-between gap-sm border-t border-outline-subtle">
+            <footer class="pt-xs flex flex-wrap items-center justify-between gap-sm border-t border-outline-subtle">
               <button type="button" data-course-id="digital-design" class="js-view-syllabus inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change">
                 <span data-design-text-token="label-md">View syllabus</span>
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
               </button>
-              <button type="button" data-action="open-demo" data-course="Digital Design Circuits" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+              <div class="flex items-center gap-md">
+                <button type="button" data-action="open-payment" data-course-id="digital-design" class="inline-flex items-center gap-xs font-label text-label-sm text-crimson hover:text-deep-crimson transition-colors">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">qr_code_scanner</span>
+                  <span>Pay Fees</span>
+                </button>
+                <button type="button" data-action="open-demo" data-course="Digital Design Circuits" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+              </div>
             </footer>
           </article>
 
@@ -308,12 +309,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">RTL Design</h3>
               <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Synthesisable Verilog and SystemVerilog, pipelines, clock domains, lint and synthesis checks using Yosys and Verilator.</p>
             </div>
-            <footer class="pt-xs flex items-center justify-between gap-sm border-t border-outline-subtle">
+            <footer class="pt-xs flex flex-wrap items-center justify-between gap-sm border-t border-outline-subtle">
               <button type="button" data-course-id="rtl-design" class="js-view-syllabus inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change">
                 <span data-design-text-token="label-md">View syllabus</span>
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
               </button>
-              <button type="button" data-action="open-demo" data-course="RTL Design" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+              <div class="flex items-center gap-md">
+                <button type="button" data-action="open-payment" data-course-id="rtl-design" class="inline-flex items-center gap-xs font-label text-label-sm text-crimson hover:text-deep-crimson transition-colors">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">qr_code_scanner</span>
+                  <span>Pay Fees</span>
+                </button>
+                <button type="button" data-action="open-demo" data-course="RTL Design" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+              </div>
             </footer>
           </article>
 
@@ -327,12 +334,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Design Verification</h3>
               <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">SystemVerilog testbenches, constrained-random coverage, UVM and assertions using cocotb, pyuvm and EDA Playground.</p>
             </div>
-            <footer class="pt-xs flex items-center justify-between gap-sm border-t border-outline-subtle">
+            <footer class="pt-xs flex flex-wrap items-center justify-between gap-sm border-t border-outline-subtle">
               <button type="button" data-course-id="design-verification" class="js-view-syllabus inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change">
                 <span data-design-text-token="label-md">View syllabus</span>
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
               </button>
-              <button type="button" data-action="open-demo" data-course="Design Verification" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+              <div class="flex items-center gap-md">
+                <button type="button" data-action="open-payment" data-course-id="design-verification" class="inline-flex items-center gap-xs font-label text-label-sm text-crimson hover:text-deep-crimson transition-colors">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">qr_code_scanner</span>
+                  <span>Pay Fees</span>
+                </button>
+                <button type="button" data-action="open-demo" data-course="Design Verification" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+              </div>
             </footer>
           </article>
 
@@ -346,12 +359,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Analog Circuit Design</h3>
               <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Transistor basics, amplifiers, biasing, op-amps and schematic-to-layout with ngspice, Xschem, Magic and KLayout.</p>
             </div>
-            <footer class="pt-xs flex items-center justify-between gap-sm border-t border-outline-subtle">
+            <footer class="pt-xs flex flex-wrap items-center justify-between gap-sm border-t border-outline-subtle">
               <button type="button" data-course-id="analog-design" class="js-view-syllabus inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson transition-colors duration-state-change">
                 <span data-design-text-token="label-md">View syllabus</span>
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
               </button>
-              <button type="button" data-action="open-demo" data-course="Analog Circuit Design" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+              <div class="flex items-center gap-md">
+                <button type="button" data-action="open-payment" data-course-id="analog-design" class="inline-flex items-center gap-xs font-label text-label-sm text-crimson hover:text-deep-crimson transition-colors">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">qr_code_scanner</span>
+                  <span>Pay Fees</span>
+                </button>
+                <button type="button" data-action="open-demo" data-course="Analog Circuit Design" class="font-label text-label-sm text-on-surface-variant hover:text-crimson transition-colors" data-design-text-token="label-sm">Free demo class</button>
+              </div>
             </footer>
           </article>
         </div>
@@ -359,16 +378,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Demo Videos Section (YouTube Uploads) -->
       <section id="demo-videos" class="max-w-5xl mx-auto px-page-x pb-2xl">
-        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-md mb-lg">
-          <div class="flex flex-col gap-xs">
-            <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Demo Videos · YouTube</span>
-            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Watch free demo classes</h2>
-            <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Sample RTL, verification, digital, and analog sessions uploaded on YouTube.</p>
-          </div>
-          <button type="button" data-action="open-upload-video" class="shrink-0 inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-btn bg-surface text-crimson border border-crimson hover:bg-blush transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">video_call</span>
-            <span class="font-label text-label-md" data-design-text-token="label-md">Upload YouTube Video</span>
-          </button>
+        <div class="flex flex-col gap-xs mb-lg">
+          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Demo Videos · YouTube</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Watch free demo classes</h2>
+          <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Sample RTL, verification, digital, and analog sessions uploaded on YouTube.</p>
         </div>
 
         <div id="demo-video-filters" class="flex flex-wrap items-center gap-xs mb-md">
@@ -386,16 +399,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Announcements & Flyer / Poster / Notes Uploads -->
       <section id="announcements" class="max-w-5xl mx-auto px-page-x pb-2xl">
-        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-md mb-lg">
-          <div class="flex flex-col gap-xs">
-            <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Announcements &amp; Flyers</span>
-            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Notices, posters &amp; study notes</h2>
-            <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Batch updates, downloadable flyers, posters, and quick reference notes published by the admin.</p>
-          </div>
-          <button type="button" data-action="open-upload-announcement" class="shrink-0 inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-btn bg-surface text-crimson border border-crimson hover:bg-blush transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
-            <span class="font-label text-label-md" data-design-text-token="label-md">Upload Flyer / Notice</span>
-          </button>
+        <div class="flex flex-col gap-xs mb-lg">
+          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Announcements &amp; Flyers</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Notices, posters &amp; study notes</h2>
+          <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Batch updates, downloadable flyers, posters, and quick reference notes published by the institute.</p>
         </div>
 
         <div id="announcements-grid" class="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
@@ -470,14 +477,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- Student Login, Admin Login & Payment Portal -->
+      <!-- Student Portal & Payment Portal -->
       <section id="portals" class="max-w-5xl mx-auto px-page-x pb-2xl">
         <div class="flex flex-col gap-xs mb-lg">
-          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Portals &amp; Fee Payment</span>
-          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Student login, admin &amp; payment scanner</h2>
+          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Student Portal &amp; Fee Payment</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Student login &amp; payment scanner</h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
           <!-- Student Login Card -->
           <article class="h-full bg-surface text-on-surface border border-outline-subtle rounded-DEFAULT p-lg flex flex-col justify-between gap-md">
             <div class="flex flex-col gap-xs">
@@ -491,21 +498,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">login</span>
               </button>
               <button type="button" data-action="open-student-register" class="font-label text-label-md text-crimson hover:text-deep-crimson transition-colors">Register</button>
-            </div>
-          </article>
-
-          <!-- Admin Login Card -->
-          <article class="h-full bg-blush text-on-blush border-t-2 border-crimson p-lg flex flex-col justify-between gap-md">
-            <div class="flex flex-col gap-xs">
-              <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Institute Console</span>
-              <h3 class="font-headline text-headline-sm text-on-blush" data-design-text-token="headline-sm">Admin Login</h3>
-              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Upload YouTube demo videos, publish announcements, upload flyers/posters/notes, and verify fee payments.</p>
-            </div>
-            <div class="pt-xs border-t border-outline-subtle">
-              <button type="button" data-action="open-admin-login" class="inline-flex items-center gap-xs px-md py-2 rounded-btn bg-surface text-crimson border border-crimson hover:bg-surface-container-high font-label text-label-md transition-colors">
-                <span>Admin Login</span>
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">admin_panel_settings</span>
-              </button>
             </div>
           </article>
 
