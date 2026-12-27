@@ -254,7 +254,7 @@
           <a href="${esc(video.youtube_url)}" target="_blank" rel="noopener noreferrer" class="font-label text-label-md text-crimson hover:underline">Open on YouTube ↗</a>
           <div class="flex gap-sm">
             <button type="button" id="player-demo-btn" class="px-md py-2 rounded-btn border border-crimson text-crimson font-label text-label-md hover:bg-blush">Book Live Demo</button>
-            <button type="button" id="player-enrol-btn" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson">Enrol Now</button>
+            <button type="button" id="player-enrol-btn" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson">Enroll Now</button>
           </div>
         </div>
       </div>
@@ -771,7 +771,7 @@
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">qr_code_scanner</span>
               <span>Pay Fees (QR)</span>
             </button>
-            <button type="button" id="modal-enrol-course-btn" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Enrol Now</button>
+            <button type="button" id="modal-enrol-course-btn" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Enroll Now</button>
           </div>
         </div>
       </div>
@@ -811,7 +811,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-md">${cards}</div>
         <div class="pt-md border-t border-outline-subtle flex flex-wrap items-center justify-between gap-sm">
           <span class="font-body text-body-sm text-on-surface-variant">Includes live doubt-clearing, university exam prep, and lab walkthroughs.</span>
-          <button type="button" id="uc-enrol-btn" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Enrol in University Core</button>
+          <button type="button" id="uc-enrol-btn" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Enroll in University Core</button>
         </div>
       </div>
     `;
@@ -899,7 +899,7 @@
         </div>
         <div class="pt-md border-t border-outline-subtle flex justify-end gap-sm">
           <button type="button" id="career-demo-btn" class="px-md py-2 rounded-btn border border-crimson text-crimson font-label text-label-md hover:bg-blush">Book Free Demo</button>
-          <button type="button" id="career-enrol-btn" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson">Enrol With Career Add-ons</button>
+          <button type="button" id="career-enrol-btn" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson">Enroll With Career Add-ons</button>
         </div>
       </div>
     `;
@@ -1040,7 +1040,7 @@
 
     const html = `
       <form id="enrol-form" class="flex flex-col gap-md">
-        <p class="font-body text-body-md text-on-surface-variant">Complete your seat registration. Every enrolment includes free Career Add-ons (ATS resume, GitHub, LinkedIn, mock interviews).</p>
+        <p class="font-body text-body-md text-on-surface-variant">Complete your seat registration. Every enrollment includes free Career Add-ons (ATS resume, GitHub, LinkedIn, mock interviews).</p>
         <label class="flex flex-col gap-xs">
           <span class="font-label text-label-sm uppercase text-on-surface-variant">Select Course or Track *</span>
           <select id="enrol-course-select" name="courseId" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
@@ -1074,12 +1074,12 @@
         <div id="enrol-error" class="hidden text-body-sm text-error bg-blush px-md py-sm rounded-btn"></div>
         <div class="flex justify-end gap-sm pt-xs">
           <button type="button" id="enrol-cancel-btn" class="px-md py-2 rounded-btn border border-outline text-on-surface font-label text-label-md hover:bg-blush">Cancel</button>
-          <button type="submit" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Complete Enrolment</button>
+          <button type="submit" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Complete Enrollment</button>
         </div>
       </form>
     `;
 
-    openModal('Enrolment', 'Enrol in a VLSI Course', html);
+    openModal('Enrollment', 'Enroll in a VLSI Course', html);
 
     const selectEl = document.getElementById('enrol-course-select');
     const batchEl = document.getElementById('enrol-batch-input');
@@ -1116,7 +1116,7 @@
           <div class="flex flex-col gap-md">
             <div class="bg-blush border-t-2 border-crimson p-lg rounded-DEFAULT">
               <span class="font-mono text-mono-sm text-crimson">${esc(data.enrollment.referenceCode)}</span>
-              <h3 class="font-headline text-headline-sm text-on-blush mt-xs">Enrolment Confirmed!</h3>
+              <h3 class="font-headline text-headline-sm text-on-blush mt-xs">Enrollment Confirmed!</h3>
               <p class="font-body text-body-md text-on-surface-variant mt-xs">Welcome, <strong>${esc(data.enrollment.studentName)}</strong>. Your seat in <strong>${esc(selectedOpt.textContent)}</strong> is active.</p>
             </div>
             <div class="flex flex-wrap justify-between gap-sm">
@@ -1219,7 +1219,7 @@
         </div>
         <div>
           <h3 class="font-headline text-title-md text-on-surface mb-xs">3. Privacy &amp; Student Data</h3>
-          <p>We collect your name, email, phone number, and coursework progress strictly to manage batch enrolments, mentor feedback, and certificate verification. We never sell student contact details to third parties.</p>
+          <p>We collect your name, email, phone number, and coursework progress strictly to manage batch enrollments, mentor feedback, and certificate verification. We never sell student contact details to third parties.</p>
         </div>
         <div class="pt-md border-t border-outline-subtle flex justify-between items-center text-body-sm">
           <span>Contact: admissions@electronicsvlsi.edu</span>
@@ -1431,8 +1431,8 @@
             `;
           }).join('')
         : `<div class="bg-blush p-md rounded-DEFAULT flex items-center justify-between gap-md">
-             <span class="font-body text-body-md text-on-surface-variant">You have no active course enrolments yet.</span>
-             <button type="button" id="portal-enrol-cta" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md shrink-0">Enrol Now</button>
+             <span class="font-body text-body-md text-on-surface-variant">You have no active course enrollments yet.</span>
+             <button type="button" id="portal-enrol-cta" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md shrink-0">Enroll Now</button>
            </div>`;
 
       const paymentsHtml = (data.payments && data.payments.length)
@@ -1484,7 +1484,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
               <div class="bg-blush/60 p-md rounded-DEFAULT">
-                <h4 class="font-label text-label-md text-on-surface mb-xs">Recent Enrolments (${data.facultyOverview.recentEnrollments.length})</h4>
+                <h4 class="font-label text-label-md text-on-surface mb-xs">Recent Enrollments (${data.facultyOverview.recentEnrollments.length})</h4>
                 <ul class="space-y-xs text-body-sm text-on-surface-variant max-h-44 overflow-y-auto">
                   ${data.facultyOverview.recentEnrollments.map((r) => `<li><strong>${esc(r.student_name)}</strong> — ${esc(r.course_id)} (${esc(r.email)})</li>`).join('')}
                 </ul>
@@ -1518,7 +1518,7 @@
           ${overviewHtml}
 
           <div class="flex flex-col gap-sm">
-            <h3 class="font-headline text-title-md text-on-surface">Active Enrolments &amp; Module Progress</h3>
+            <h3 class="font-headline text-title-md text-on-surface">Active Enrollments &amp; Module Progress</h3>
             ${enrollHtml}
           </div>
           <div class="flex flex-col gap-sm">
