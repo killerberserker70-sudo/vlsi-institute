@@ -199,7 +199,7 @@ describe('Electronics VLSI Institute Full-Stack API', () => {
     assert.ok(dashData.facultyOverview.recentEnrollments.length >= 1);
   });
 
-  it('parses YouTube URLs and enforces admin auth on demo video uploads', async () => {
+  it('parses YouTube URLs and allows signed-in users to upload demo videos', async () => {
     assert.equal(extractYoutubeId('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
     assert.equal(extractYoutubeId('https://youtu.be/abcDEF12345'), 'abcDEF12345');
     assert.equal(extractYoutubeId('https://www.youtube.com/shorts/xyz12345678'), 'xyz12345678');
@@ -208,17 +208,17 @@ describe('Electronics VLSI Institute Full-Stack API', () => {
       headers: { 'Content-Type': 'application/json' },
       body: { title: 'Test', youtubeUrl: 'https://youtu.be/abcDEF12345' }
     });
-    assert.equal(unauth.status, 403);
+    assert.equal(unauth.status, 401);
 
-    const adminLogin = await invoke(handler, 'POST', '/api/auth/login', {
+    const loginRes = await invoke(handler, 'POST', '/api/auth/login', {
       headers: { 'Content-Type': 'application/json' },
-      body: { email: 'admin@electronicsvlsi.edu', password: 'admin2026' }
+      body: { email: 'student@electronicsvlsi.edu', password: 'vlsi2026' }
     });
-    assert.equal(adminLogin.status, 200);
-    const adminCookie = adminLogin.headers['set-cookie'].split(';')[0];
+    assert.equal(loginRes.status, 200);
+    const userCookie = loginRes.headers['set-cookie'].split(';')[0];
 
     const addVid = await invoke(handler, 'POST', '/api/demo-videos', {
-      headers: { 'Content-Type': 'application/json', cookie: adminCookie },
+      headers: { 'Content-Type': 'application/json', cookie: userCookie },
       body: {
         title: 'Synthesisable SPI RTL Demo',
         courseTag: 'RTL Design',
@@ -236,20 +236,20 @@ describe('Electronics VLSI Institute Full-Stack API', () => {
     assert.equal(listVid.json().videos.length, 1);
 
     const delVid = await invoke(handler, 'DELETE', `/api/demo-videos/${vidId}`, {
-      headers: { cookie: adminCookie }
+      headers: { cookie: userCookie }
     });
     assert.equal(delVid.status, 200);
   });
 
-  it('allows admin to upload and serve flyers/notes and rejects unsupported extensions', async () => {
-    const adminLogin = await invoke(handler, 'POST', '/api/auth/login', {
+  it('allows signed-in users to upload and serve flyers/notes and rejects unsupported extensions', async () => {
+    const loginRes = await invoke(handler, 'POST', '/api/auth/login', {
       headers: { 'Content-Type': 'application/json' },
-      body: { email: 'admin@electronicsvlsi.edu', password: 'admin2026' }
+      body: { email: 'student@electronicsvlsi.edu', password: 'vlsi2026' }
     });
-    const adminCookie = adminLogin.headers['set-cookie'].split(';')[0];
+    const userCookie = loginRes.headers['set-cookie'].split(';')[0];
 
     const badUpload = await invoke(handler, 'POST', '/api/announcements', {
-      headers: { 'Content-Type': 'application/json', cookie: adminCookie },
+      headers: { 'Content-Type': 'application/json', cookie: userCookie },
       body: {
         title: 'Bad Upload',
         category: 'Flyer',
@@ -262,7 +262,7 @@ describe('Electronics VLSI Institute Full-Stack API', () => {
     assert.equal(badUpload.status, 400);
 
     const goodUpload = await invoke(handler, 'POST', '/api/announcements', {
-      headers: { 'Content-Type': 'application/json', cookie: adminCookie },
+      headers: { 'Content-Type': 'application/json', cookie: userCookie },
       body: {
         title: 'UVM Workshop Notes',
         category: 'Notes',
@@ -281,7 +281,7 @@ describe('Electronics VLSI Institute Full-Stack API', () => {
     assert.equal(fileRes.text(), 'UVM sequence checklist');
 
     const delAnn = await invoke(handler, 'DELETE', `/api/announcements/${ann.id}`, {
-      headers: { cookie: adminCookie }
+      headers: { cookie: userCookie }
     });
     assert.equal(delAnn.status, 200);
   });

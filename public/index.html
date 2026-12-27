@@ -378,10 +378,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Demo Videos Section (YouTube Uploads) -->
       <section id="demo-videos" class="max-w-5xl mx-auto px-page-x pb-2xl">
-        <div class="flex flex-col gap-xs mb-lg">
-          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Demo Videos · YouTube</span>
-          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Watch free demo classes</h2>
-          <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Sample RTL, verification, digital, and analog sessions uploaded on YouTube.</p>
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-md mb-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Demo Videos · YouTube</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Watch free demo classes</h2>
+            <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Sample RTL, verification, digital, and analog sessions uploaded on YouTube.</p>
+          </div>
+          <button type="button" data-action="open-upload-video" class="shrink-0 inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-btn bg-surface text-crimson border border-crimson hover:bg-blush transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">video_call</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Upload YouTube Video</span>
+          </button>
         </div>
 
         <div id="demo-video-filters" class="flex flex-wrap items-center gap-xs mb-md">
@@ -399,10 +405,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Announcements & Flyer / Poster / Notes Uploads -->
       <section id="announcements" class="max-w-5xl mx-auto px-page-x pb-2xl">
-        <div class="flex flex-col gap-xs mb-lg">
-          <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Announcements &amp; Flyers</span>
-          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Notices, posters &amp; study notes</h2>
-          <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Batch updates, downloadable flyers, posters, and quick reference notes published by the institute.</p>
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-md mb-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-crimson" data-design-text-token="label-sm">Announcements &amp; Flyers</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Notices, posters &amp; study notes</h2>
+            <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">Batch updates, downloadable flyers, posters, and quick reference notes published by the institute.</p>
+          </div>
+          <button type="button" data-action="open-upload-announcement" class="shrink-0 inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-btn bg-surface text-crimson border border-crimson hover:bg-blush transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Upload Flyer / Notice</span>
+          </button>
         </div>
 
         <div id="announcements-grid" class="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
@@ -497,6 +509,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span>Student Login</span>
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">login</span>
               </button>
+              <button type="button" data-action="google-signin" class="inline-flex items-center gap-xs px-md py-2 rounded-btn bg-surface text-on-surface border border-outline hover:bg-blush font-label text-label-md transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+                </svg>
+                <span>Google</span>
+              </button>
               <button type="button" data-action="open-student-register" class="font-label text-label-md text-crimson hover:text-deep-crimson transition-colors">Register</button>
             </div>
           </article>
@@ -583,6 +601,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { URL } = require('node:url');
 const { hashPassword, verifyPassword } = require('./db');
+const firebase = require('./firebase');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const DEFAULT_UPLOADS_DIR = path.join(__dirname, '..', 'data', 'uploads');
@@ -223,26 +224,112 @@ function saveUploadedAttachment(uploadsDir, fileName, mimeType, dataBase64) {
   return {
     attachmentName: cleanName,
     attachmentPath: `/uploads/${storedName}`,
-    attachmentMime: mimeType || MIME_TYPES[ext] || 'application/octet-stream'
+    attachmentMime: mimeType || MIME_TYPES[ext] || 'application/octet-stream',
+    storedName,
+    buffer
   };
 }
 
-function serveUpload(res, pathname, uploadsDir) {
+async function safeFirestoreWrite(fn) {
+  if (!firebase.isConfigured()) return;
+  try {
+    await fn();
+  } catch (err) {
+    console.error('Firestore sync error:', err.message);
+  }
+}
+
+async function listLiveDemoVideos(db, courseTag = null) {
+  if (firebase.isConfigured()) {
+    try {
+      const docs = await firebase.firestoreList('demo_videos', 200);
+      const mapped = docs
+        .map((d) => ({
+          id: d.id !== undefined && d.id !== null ? d.id : d._docId,
+          title: d.title || '',
+          course_tag: d.course_tag || 'RTL Design',
+          youtube_url: d.youtube_url || '',
+          youtube_id: d.youtube_id || '',
+          description: d.description || '',
+          duration: d.duration || '',
+          created_by: d.created_by || 'Member',
+          created_by_email: d.created_by_email || '',
+          created_at: d.created_at || ''
+        }))
+        .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+      return courseTag && courseTag !== 'All'
+        ? mapped.filter((v) => v.course_tag === courseTag)
+        : mapped;
+    } catch (err) {
+      console.error('Firestore demo_videos list fallback:', err.message);
+    }
+  }
+  return courseTag && courseTag !== 'All'
+    ? db.prepare('SELECT * FROM demo_videos WHERE course_tag = ? ORDER BY id DESC').all(courseTag)
+    : db.prepare('SELECT * FROM demo_videos ORDER BY id DESC').all();
+}
+
+async function listLiveAnnouncements(db) {
+  if (firebase.isConfigured()) {
+    try {
+      const docs = await firebase.firestoreList('announcements', 200);
+      if (docs.length > 0) {
+        return docs
+          .map((d) => ({
+            id: d.id !== undefined && d.id !== null ? d.id : d._docId,
+            title: d.title || '',
+            category: d.category || 'Announcement',
+            body: d.body || '',
+            attachment_name: d.attachment_name || null,
+            attachment_path: d.attachment_path || null,
+            attachment_mime: d.attachment_mime || null,
+            pinned: d.pinned ? 1 : 0,
+            created_by: d.created_by || 'Member',
+            created_by_email: d.created_by_email || '',
+            created_at: d.created_at || ''
+          }))
+          .sort((a, b) => (b.pinned - a.pinned) || String(b.created_at).localeCompare(String(a.created_at)));
+      }
+    } catch (err) {
+      console.error('Firestore announcements list fallback:', err.message);
+    }
+  }
+  return db.prepare('SELECT * FROM announcements ORDER BY pinned DESC, id DESC').all();
+}
+
+async function serveUpload(res, pathname, uploadsDir) {
   const rel = pathname.slice('/uploads/'.length);
   const safeName = path.basename(decodeURIComponent(rel));
-  if (!safeName || safeName !== rel && decodeURIComponent(rel) !== safeName) {
+  if (!safeName || (safeName !== rel && decodeURIComponent(rel) !== safeName)) {
     res.writeHead(403);
     res.end('Forbidden');
     return true;
   }
   const fullPath = path.join(uploadsDir, safeName);
-  if (!fullPath.startsWith(uploadsDir) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
-    return false;
+  if (fullPath.startsWith(uploadsDir) && fs.existsSync(fullPath) && !fs.statSync(fullPath).isDirectory()) {
+    const ext = path.extname(fullPath).toLowerCase();
+    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+    fs.createReadStream(fullPath).pipe(res);
+    return true;
   }
-  const ext = path.extname(fullPath).toLowerCase();
-  res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
-  fs.createReadStream(fullPath).pipe(res);
-  return true;
+  if (firebase.isConfigured()) {
+    try {
+      const doc = await firebase.firestoreGet('uploads', safeName);
+      if (doc && doc.dataBase64) {
+        const buf = Buffer.from(doc.dataBase64, 'base64');
+        const ext = path.extname(safeName).toLowerCase();
+        res.writeHead(200, {
+          'Content-Type': doc.contentType || MIME_TYPES[ext] || 'application/octet-stream',
+          'Cache-Control': 'public, max-age=86400'
+        });
+        res.end(buf);
+        return true;
+      }
+    } catch (err) {
+      console.error('Firestore upload fetch error:', err.message);
+    }
+  }
+  return false;
 }
 
 function createHandler(db, options = {}) {
@@ -255,7 +342,21 @@ function createHandler(db, options = {}) {
 
       // Health check
       if (method === 'GET' && pathname === '/api/health') {
-        return sendJson(res, 200, { ok: true, service: 'electronics-vlsi-institute', time: new Date().toISOString() });
+        return sendJson(res, 200, {
+          ok: true,
+          service: 'electronics-vlsi-institute',
+          storage: firebase.isConfigured() ? 'firestore' : 'sqlite',
+          firebaseProject: firebase.getProjectId(),
+          time: new Date().toISOString()
+        });
+      }
+
+      // Public client configuration (Firebase Web SDK — no secrets)
+      if (method === 'GET' && pathname === '/api/config') {
+        return sendJson(res, 200, {
+          firebase: firebase.getWebConfig(),
+          firestoreConnected: firebase.isConfigured()
+        });
       }
 
       // Full initial catalog
@@ -289,8 +390,10 @@ function createHandler(db, options = {}) {
             specialties: ['Synthesisable SystemVerilog', 'SPI / I2C / AMBA Protocols', 'Lint & Yosys Synthesis', 'Interview Readiness']
           }
         ];
-        const demoVideos = db.prepare('SELECT * FROM demo_videos ORDER BY id DESC').all();
-        const announcements = db.prepare('SELECT * FROM announcements ORDER BY pinned DESC, id DESC').all();
+        const [demoVideos, announcements] = await Promise.all([
+          listLiveDemoVideos(db),
+          listLiveAnnouncements(db)
+        ]);
         return sendJson(res, 200, { courses, subjects, projects, faculty, demoVideos, announcements });
       }
 
@@ -366,10 +469,23 @@ function createHandler(db, options = {}) {
 
         const waText = `Hi Electronics VLSI Institute! I'm ${name}. I booked a free demo class for "${courseInterest}" (${preferredSlot}). Phone: ${phone || 'N/A'}, Email: ${email || 'N/A'}.`;
         const whatsappUrl = `https://wa.me/917596950964?text=${encodeURIComponent(waText)}`;
+        const bookingId = Number(result.lastInsertRowid);
+
+        await safeFirestoreWrite(() => firebase.firestoreSet('demo_bookings', `${Date.now()}-${bookingId}`, {
+          id: bookingId,
+          name,
+          email: email || '',
+          phone: phone || '',
+          courseInterest,
+          preferredSlot,
+          message,
+          status: 'confirmed',
+          created_at: new Date().toISOString()
+        }));
 
         return sendJson(res, 201, {
           booking: {
-            id: Number(result.lastInsertRowid),
+            id: bookingId,
             name,
             email,
             phone,
@@ -417,10 +533,26 @@ function createHandler(db, options = {}) {
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', '[]')
         `).run(resolvedUserId, studentName, email, phone, trackType, courseId, batchPreference, includeCareerAddons);
 
+        const enrolId = Number(result.lastInsertRowid);
+        const refCode = `EVI-ENR-${String(enrolId).padStart(4, '0')}`;
+        await safeFirestoreWrite(() => firebase.firestoreSet('enrollments', refCode, {
+          id: enrolId,
+          referenceCode: refCode,
+          studentName,
+          email,
+          phone,
+          courseId,
+          trackType,
+          batchPreference,
+          includeCareerAddons: Boolean(includeCareerAddons),
+          status: 'active',
+          created_at: new Date().toISOString()
+        }));
+
         return sendJson(res, 201, {
           enrollment: {
-            id: Number(result.lastInsertRowid),
-            referenceCode: `EVI-ENR-${String(result.lastInsertRowid).padStart(4, '0')}`,
+            id: enrolId,
+            referenceCode: refCode,
             studentName,
             email,
             courseId,
@@ -458,11 +590,77 @@ function createHandler(db, options = {}) {
         // Link any prior enrollments made with this email
         db.prepare('UPDATE enrollments SET user_id = ? WHERE email = ? AND user_id IS NULL').run(userId, email);
 
+        const emailKey = crypto.createHash('sha256').update(email).digest('hex').slice(0, 24);
+        await safeFirestoreWrite(() => firebase.firestoreSet('users', emailKey, {
+          name,
+          email,
+          phone,
+          role: 'student',
+          provider: 'password',
+          updated_at: new Date().toISOString()
+        }));
+
         const session = createSession(db, userId);
         return sendJson(
           res,
           201,
           { user: { id: userId, name, email, phone, role: 'student' } },
+          { 'Set-Cookie': session.cookie }
+        );
+      }
+
+      // Auth: Google Sign-In via verified Firebase ID token
+      if (method === 'POST' && pathname === '/api/auth/google') {
+        const body = await readJsonBody(req);
+        const idToken = String(body.idToken || '').trim();
+        if (!idToken) {
+          return sendJson(res, 400, { error: 'Google sign-in token is required.' });
+        }
+        let googleUser;
+        try {
+          googleUser = await firebase.verifyIdToken(idToken);
+        } catch (err) {
+          return sendJson(res, 401, { error: `Google sign-in verification failed: ${err.message}` });
+        }
+        if (!googleUser.email) {
+          return sendJson(res, 400, { error: 'Google account did not return an email address.' });
+        }
+
+        let user = db.prepare('SELECT * FROM users WHERE LOWER(email) = LOWER(?)').get(googleUser.email);
+        if (!user) {
+          const randomPwd = crypto.randomBytes(32).toString('hex');
+          const info = db.prepare(`
+            INSERT INTO users (name, email, phone, role, password_hash)
+            VALUES (?, ?, '', 'student', ?)
+          `).run(googleUser.name, googleUser.email, hashPassword(randomPwd));
+          user = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(info.lastInsertRowid));
+        }
+        db.prepare('UPDATE enrollments SET user_id = ? WHERE LOWER(email) = LOWER(?) AND user_id IS NULL').run(user.id, googleUser.email);
+
+        await safeFirestoreWrite(() => firebase.firestoreSet('users', googleUser.uid, {
+          uid: googleUser.uid,
+          name: googleUser.name,
+          email: googleUser.email,
+          picture: googleUser.picture,
+          role: user.role,
+          provider: googleUser.provider,
+          updated_at: new Date().toISOString()
+        }));
+
+        const session = createSession(db, user.id);
+        return sendJson(
+          res,
+          200,
+          {
+            user: {
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              phone: user.phone,
+              role: user.role,
+              picture: googleUser.picture
+            }
+          },
           { 'Set-Cookie': session.cookie }
         );
       }
@@ -592,16 +790,14 @@ function createHandler(db, options = {}) {
       // Demo Videos (YouTube)
       if (method === 'GET' && pathname === '/api/demo-videos') {
         const courseTag = url.searchParams.get('course');
-        const rows = courseTag && courseTag !== 'All'
-          ? db.prepare('SELECT * FROM demo_videos WHERE course_tag = ? ORDER BY id DESC').all(courseTag)
-          : db.prepare('SELECT * FROM demo_videos ORDER BY id DESC').all();
-        return sendJson(res, 200, { videos: rows });
+        const videos = await listLiveDemoVideos(db, courseTag);
+        return sendJson(res, 200, { videos });
       }
 
       if (method === 'POST' && pathname === '/api/demo-videos') {
         const user = getAuthenticatedUser(db, req);
-        if (!user || user.role !== 'admin') {
-          return sendJson(res, 403, { error: 'Admin login required to upload demo videos.' });
+        if (!user) {
+          return sendJson(res, 401, { error: 'Please sign in (with Google or your account) to upload demo videos.' });
         }
         const body = await readJsonBody(req);
         const title = String(body.title || '').trim();
@@ -616,39 +812,76 @@ function createHandler(db, options = {}) {
         }
 
         const canonicalUrl = `https://www.youtube.com/watch?v=${youtubeId}`;
+        const createdAt = new Date().toISOString();
         const info = db.prepare(`
           INSERT INTO demo_videos (title, course_tag, youtube_url, youtube_id, description, duration, created_by)
           VALUES (?, ?, ?, ?, ?, ?, ?)
         `).run(title, courseTag, canonicalUrl, youtubeId, description, duration, user.name);
 
-        const video = db.prepare('SELECT * FROM demo_videos WHERE id = ?').get(Number(info.lastInsertRowid));
+        let video = {
+          ...db.prepare('SELECT * FROM demo_videos WHERE id = ?').get(Number(info.lastInsertRowid)),
+          created_by_email: user.email
+        };
+
+        if (firebase.isConfigured()) {
+          const docId = `vid-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+          video = {
+            id: docId,
+            title,
+            course_tag: courseTag,
+            youtube_url: canonicalUrl,
+            youtube_id: youtubeId,
+            description,
+            duration,
+            created_by: user.name,
+            created_by_email: user.email,
+            created_at: createdAt
+          };
+          await firebase.firestoreSet('demo_videos', docId, video);
+        }
+
         return sendJson(res, 201, { video });
       }
 
       if (method === 'DELETE' && pathname.startsWith('/api/demo-videos/')) {
         const user = getAuthenticatedUser(db, req);
-        if (!user || user.role !== 'admin') {
-          return sendJson(res, 403, { error: 'Admin login required.' });
+        if (!user) {
+          return sendJson(res, 401, { error: 'Sign in required.' });
         }
-        const id = Number(pathname.slice('/api/demo-videos/'.length));
+        const rawId = decodeURIComponent(pathname.slice('/api/demo-videos/'.length)).trim();
+        if (!rawId) {
+          return sendJson(res, 400, { error: 'Invalid video ID.' });
+        }
+        if (firebase.isConfigured() && rawId.startsWith('vid-')) {
+          const existing = await firebase.firestoreGet('demo_videos', rawId);
+          if (!existing) return sendJson(res, 404, { error: 'Video not found.' });
+          const canDelete = user.role === 'admin' || user.role === 'faculty' || existing.created_by_email === user.email || existing.created_by === user.name;
+          if (!canDelete) return sendJson(res, 403, { error: 'You can only delete videos you uploaded.' });
+          await firebase.firestoreDelete('demo_videos', rawId);
+          return sendJson(res, 200, { ok: true });
+        }
+        const id = Number(rawId);
         if (!Number.isInteger(id) || id <= 0) {
           return sendJson(res, 400, { error: 'Invalid video ID.' });
         }
-        const deleted = db.prepare('DELETE FROM demo_videos WHERE id = ?').run(id);
-        if (deleted.changes === 0) return sendJson(res, 404, { error: 'Video not found.' });
+        const existingLocal = db.prepare('SELECT * FROM demo_videos WHERE id = ?').get(id);
+        if (!existingLocal) return sendJson(res, 404, { error: 'Video not found.' });
+        const canDeleteLocal = user.role === 'admin' || user.role === 'faculty' || existingLocal.created_by === user.name;
+        if (!canDeleteLocal) return sendJson(res, 403, { error: 'You can only delete videos you uploaded.' });
+        db.prepare('DELETE FROM demo_videos WHERE id = ?').run(id);
         return sendJson(res, 200, { ok: true });
       }
 
       // Announcements & Flyers / Posters / Notes Uploads
       if (method === 'GET' && pathname === '/api/announcements') {
-        const rows = db.prepare('SELECT * FROM announcements ORDER BY pinned DESC, id DESC').all();
-        return sendJson(res, 200, { announcements: rows });
+        const announcements = await listLiveAnnouncements(db);
+        return sendJson(res, 200, { announcements });
       }
 
       if (method === 'POST' && pathname === '/api/announcements') {
         const user = getAuthenticatedUser(db, req);
-        if (!user || user.role !== 'admin') {
-          return sendJson(res, 403, { error: 'Admin login required to post announcements or upload flyers/notes.' });
+        if (!user) {
+          return sendJson(res, 401, { error: 'Please sign in (with Google or your account) to post announcements or upload flyers/notes.' });
         }
         const body = await readJsonBody(req, 12 * 1024 * 1024);
         const title = String(body.title || '').trim();
@@ -663,8 +896,20 @@ function createHandler(db, options = {}) {
         let attachment = null;
         if (body.fileName && body.dataBase64) {
           attachment = saveUploadedAttachment(uploadsDir, body.fileName, body.mimeType, body.dataBase64);
+          if (firebase.isConfigured()) {
+            if (attachment.buffer.length > 650 * 1024) {
+              return sendJson(res, 400, { error: 'For permanent cloud storage, please keep attached flyers/notes under 650 KB.' });
+            }
+            await firebase.firestoreSet('uploads', attachment.storedName, {
+              fileName: attachment.attachmentName,
+              contentType: attachment.attachmentMime,
+              dataBase64: attachment.buffer.toString('base64'),
+              created_at: new Date().toISOString()
+            });
+          }
         }
 
+        const createdAt = new Date().toISOString();
         const info = db.prepare(`
           INSERT INTO announcements (title, category, body, attachment_name, attachment_path, attachment_mime, pinned, created_by)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -679,21 +924,60 @@ function createHandler(db, options = {}) {
           user.name
         );
 
-        const announcement = db.prepare('SELECT * FROM announcements WHERE id = ?').get(Number(info.lastInsertRowid));
+        let announcement = {
+          ...db.prepare('SELECT * FROM announcements WHERE id = ?').get(Number(info.lastInsertRowid)),
+          created_by_email: user.email
+        };
+
+        if (firebase.isConfigured()) {
+          const docId = `ann-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+          announcement = {
+            id: docId,
+            title,
+            category,
+            body: content,
+            attachment_name: attachment ? attachment.attachmentName : null,
+            attachment_path: attachment ? attachment.attachmentPath : null,
+            attachment_mime: attachment ? attachment.attachmentMime : null,
+            pinned,
+            created_by: user.name,
+            created_by_email: user.email,
+            created_at: createdAt
+          };
+          await firebase.firestoreSet('announcements', docId, announcement);
+        }
+
         return sendJson(res, 201, { announcement });
       }
 
       if (method === 'DELETE' && pathname.startsWith('/api/announcements/')) {
         const user = getAuthenticatedUser(db, req);
-        if (!user || user.role !== 'admin') {
-          return sendJson(res, 403, { error: 'Admin login required.' });
+        if (!user) {
+          return sendJson(res, 401, { error: 'Sign in required.' });
         }
-        const id = Number(pathname.slice('/api/announcements/'.length));
+        const rawId = decodeURIComponent(pathname.slice('/api/announcements/'.length)).trim();
+        if (!rawId) {
+          return sendJson(res, 400, { error: 'Invalid announcement ID.' });
+        }
+        if (firebase.isConfigured() && rawId.startsWith('ann-')) {
+          const existing = await firebase.firestoreGet('announcements', rawId);
+          if (!existing) return sendJson(res, 404, { error: 'Announcement not found.' });
+          const canDelete = user.role === 'admin' || user.role === 'faculty' || existing.created_by_email === user.email || existing.created_by === user.name;
+          if (!canDelete) return sendJson(res, 403, { error: 'You can only delete announcements you posted.' });
+          await firebase.firestoreDelete('announcements', rawId);
+          if (existing.attachment_path && existing.attachment_path.startsWith('/uploads/')) {
+            await safeFirestoreWrite(() => firebase.firestoreDelete('uploads', path.basename(existing.attachment_path)));
+          }
+          return sendJson(res, 200, { ok: true });
+        }
+        const id = Number(rawId);
         if (!Number.isInteger(id) || id <= 0) {
           return sendJson(res, 400, { error: 'Invalid announcement ID.' });
         }
-        const existing = db.prepare('SELECT attachment_path FROM announcements WHERE id = ?').get(id);
+        const existing = db.prepare('SELECT attachment_path, created_by FROM announcements WHERE id = ?').get(id);
         if (!existing) return sendJson(res, 404, { error: 'Announcement not found.' });
+        const canDeleteLocal = user.role === 'admin' || user.role === 'faculty' || existing.created_by === user.name;
+        if (!canDeleteLocal) return sendJson(res, 403, { error: 'You can only delete announcements you posted.' });
         db.prepare('DELETE FROM announcements WHERE id = ?').run(id);
 
         if (existing.attachment_path && existing.attachment_path.startsWith('/uploads/')) {
@@ -729,6 +1013,10 @@ function createHandler(db, options = {}) {
         `).run(refCode, user ? user.id : null, studentName, email, phone, courseId, courseTitle, Math.round(amountInr), utrNumber);
 
         const payment = db.prepare('SELECT * FROM payments WHERE id = ?').get(Number(info.lastInsertRowid));
+        await safeFirestoreWrite(() => firebase.firestoreSet('payments', refCode, {
+          ...payment,
+          created_at: new Date().toISOString()
+        }));
         return sendJson(res, 201, { payment });
       }
 
@@ -786,7 +1074,7 @@ function createHandler(db, options = {}) {
 
       // Uploaded flyers, posters & notes
       if (method === 'GET' && pathname.startsWith('/uploads/')) {
-        if (serveUpload(res, pathname, uploadsDir)) {
+        if (await serveUpload(res, pathname, uploadsDir)) {
           return;
         }
         res.writeHead(404);

@@ -5,8 +5,74 @@
     catalog: { courses: [], subjects: [], projects: [], faculty: [], demoVideos: [], announcements: [] },
     user: null,
     activeYear: 1,
-    videoFilter: 'All'
+    videoFilter: 'All',
+    firebaseConfig: null,
+    firebaseReady: false
   };
+
+  function canDeleteItem(item) {
+    if (!state.user || !item) return false;
+    return (
+      state.user.role === 'faculty' ||
+      (item.created_by_email && item.created_by_email === state.user.email) ||
+      (item.created_by && item.created_by === state.user.name)
+    );
+  }
+
+  function ensureFirebase() {
+    if (state.firebaseReady && globalThis.firebase && globalThis.firebase.apps && globalThis.firebase.apps.length > 0) {
+      return true;
+    }
+    if (!state.firebaseConfig || !globalThis.firebase) {
+      return false;
+    }
+    try {
+      if (!globalThis.firebase.apps.length) {
+        globalThis.firebase.initializeApp(state.firebaseConfig);
+      }
+      state.firebaseReady = true;
+      return true;
+    } catch (err) {
+      console.error('Firebase init failed:', err);
+      return false;
+    }
+  }
+
+  async function signInWithGoogle(postLoginAction = null) {
+    if (!ensureFirebase()) {
+      showToast('Google Sign-In is still initializing. Please try again in a moment.', true);
+      return;
+    }
+    try {
+      const provider = new globalThis.firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const result = await globalThis.firebase.auth().signInWithPopup(provider);
+      const idToken = await result.user.getIdToken();
+      const data = await api('/api/auth/google', {
+        method: 'POST',
+        body: JSON.stringify({ idToken })
+      });
+      state.user = data.user;
+      updateAuthButton();
+      showToast(`Signed in with Google as ${data.user.name}`);
+      if (typeof postLoginAction === 'function') {
+        postLoginAction();
+      } else {
+        openPortalModal();
+      }
+    } catch (err) {
+      if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) {
+        return;
+      }
+      const msg = (err && err.message) ? err.message : 'Google Sign-In failed.';
+      showToast(msg, true);
+      const errBox = document.getElementById('signin-error');
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      }
+    }
+  }
 
   const els = {
     menuToggle: document.getElementById('menu-toggle'),
@@ -112,22 +178,22 @@
           <div>
             <span class="font-label text-label-sm uppercase text-crimson">YouTube Demo Library</span>
             <h3 class="font-headline text-headline-sm text-on-blush mt-xs">${allVideos.length === 0 ? 'No demo videos uploaded yet' : `No videos under "${esc(state.videoFilter)}"`}</h3>
-            <p class="font-body text-body-md text-on-surface-variant mt-xs">Free sample lectures for digital, RTL, verification, and analog courses will appear here.</p>
+            <p class="font-body text-body-md text-on-surface-variant mt-xs">Paste any YouTube demo lecture URL to publish it here for students.</p>
           </div>
-          <button type="button" id="empty-book-demo-btn" class="shrink-0 px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">
-            Book Free Demo Class
+          <button type="button" id="empty-upload-video-btn" class="shrink-0 px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">
+            + Upload YouTube Video
           </button>
         </div>
       `;
-      const btn = document.getElementById('empty-book-demo-btn');
-      if (btn) btn.addEventListener('click', () => openDemoModal(state.videoFilter !== 'All' ? state.videoFilter : ''));
+      const btn = document.getElementById('empty-upload-video-btn');
+      if (btn) btn.addEventListener('click', openUploadVideoModal);
       return;
     }
 
     els.demoVideosGrid.innerHTML = videos.map((v) => `
       <article class="h-full bg-surface border border-outline-subtle rounded-DEFAULT overflow-hidden flex flex-col justify-between hover:border-outline transition-colors duration-state-change">
         <div>
-          <button type="button" data-video-id="${v.id}" class="js-watch-video group relative w-full aspect-video bg-blush overflow-hidden block text-left">
+          <button type="button" data-video-id="${esc(v.id)}" class="js-watch-video group relative w-full aspect-video bg-blush overflow-hidden block text-left">
             <img src="https://img.youtube.com/vi/${esc(v.youtube_id)}/hqdefault.jpg" alt="${esc(v.title)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200">
             <span class="absolute inset-0 bg-ink/25 group-hover:bg-ink/35 transition-colors flex items-center justify-center">
               <span class="w-12 h-12 rounded-full bg-crimson text-on-crimson inline-flex items-center justify-center shadow-md">
@@ -143,29 +209,31 @@
           </div>
         </div>
         <footer class="px-lg py-sm border-t border-outline-subtle flex items-center justify-between gap-sm">
-          <button type="button" data-video-id="${v.id}" class="js-watch-video inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson">
+          <button type="button" data-video-id="${esc(v.id)}" class="js-watch-video inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson">
             <span>Watch demo</span>
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_circle</span>
           </button>
-          <a href="${esc(v.youtube_url)}" target="_blank" rel="noopener noreferrer" class="font-label text-label-sm text-on-surface-variant hover:text-crimson">YouTube ↗</a>
+          ${canDeleteItem(v)
+            ? `<button type="button" data-delete-video="${esc(v.id)}" class="js-delete-video font-label text-label-sm text-error hover:underline">Delete</button>`
+            : `<a href="${esc(v.youtube_url)}" target="_blank" rel="noopener noreferrer" class="font-label text-label-sm text-on-surface-variant hover:text-crimson">YouTube ↗</a>`}
         </footer>
       </article>
     `).join('');
 
     els.demoVideosGrid.querySelectorAll('.js-watch-video').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = Number(btn.getAttribute('data-video-id'));
-        const video = (state.catalog.demoVideos || []).find((x) => x.id === id);
+        const id = btn.getAttribute('data-video-id');
+        const video = (state.catalog.demoVideos || []).find((x) => String(x.id) === String(id));
         if (video) openVideoPlayerModal(video);
       });
     });
 
     els.demoVideosGrid.querySelectorAll('.js-delete-video').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const id = Number(btn.getAttribute('data-delete-video'));
+        const id = btn.getAttribute('data-delete-video');
         try {
-          await api(`/api/demo-videos/${id}`, { method: 'DELETE' });
-          state.catalog.demoVideos = state.catalog.demoVideos.filter((v) => v.id !== id);
+          await api(`/api/demo-videos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          state.catalog.demoVideos = state.catalog.demoVideos.filter((v) => String(v.id) !== String(id));
           renderDemoVideos();
           showToast('Demo video removed.');
         } catch (err) {
@@ -196,18 +264,95 @@
     document.getElementById('player-enrol-btn').addEventListener('click', () => openEnrolModal());
   }
 
+  function openUploadVideoModal() {
+    if (!state.user) {
+      showToast('Please sign in with Google or your account to upload demo videos.');
+      return openAuthOrPortalModal('student', openUploadVideoModal);
+    }
+
+    const html = `
+      <form id="upload-video-form" class="flex flex-col gap-md">
+        <p class="font-body text-body-md text-on-surface-variant">Paste any YouTube video URL (watch, youtu.be share link, shorts, or embed link) to publish it to the Demo Videos section.</p>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm uppercase text-on-surface-variant">Video Title *</span>
+          <input name="title" type="text" required placeholder="e.g., Synthesisable Verilog FSM & SPI Walkthrough" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-on-surface-variant">Course Category *</span>
+            <select name="courseTag" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
+              <option>Digital Design</option>
+              <option selected>RTL Design</option>
+              <option>Design Verification</option>
+              <option>Analog Design</option>
+              <option>University Core</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-on-surface-variant">Duration (Optional)</span>
+            <input name="duration" type="text" placeholder="e.g., 18:40" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
+          </label>
+        </div>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm uppercase text-on-surface-variant">YouTube URL or Video ID *</span>
+          <input name="youtubeUrl" type="text" required placeholder="https://www.youtube.com/watch?v=..." class="rounded-btn border-outline focus:border-crimson focus:ring-crimson font-mono text-body-sm">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm uppercase text-on-surface-variant">Short Summary (Optional)</span>
+          <textarea name="description" rows="2" placeholder="Topics covered in this demo session..." class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md"></textarea>
+        </label>
+        <div id="upload-video-error" class="hidden text-body-sm text-error bg-blush px-md py-sm rounded-btn"></div>
+        <div class="flex justify-end gap-sm pt-xs">
+          <button type="button" id="upload-video-cancel" class="px-md py-2 rounded-btn border border-outline text-on-surface font-label text-label-md hover:bg-blush">Cancel</button>
+          <button type="submit" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Publish Demo Video</button>
+        </div>
+      </form>
+    `;
+
+    openModal('Demo Videos · YouTube', 'Upload YouTube Demo Video', html);
+    document.getElementById('upload-video-cancel').addEventListener('click', closeModal);
+
+    const form = document.getElementById('upload-video-form');
+    const errBox = document.getElementById('upload-video-error');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.classList.add('hidden');
+      const fd = new FormData(form);
+      try {
+        const data = await api('/api/demo-videos', {
+          method: 'POST',
+          body: JSON.stringify(Object.fromEntries(fd.entries()))
+        });
+        state.catalog.demoVideos = [data.video, ...(state.catalog.demoVideos || [])];
+        renderDemoVideos();
+        closeModal();
+        showToast('YouTube demo video published!');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    });
+  }
+
   function renderAnnouncements() {
     if (!els.announcementsGrid) return;
     const items = state.catalog.announcements || [];
 
     if (items.length === 0) {
       els.announcementsGrid.innerHTML = `
-        <div class="md:col-span-2 bg-blush border-t-2 border-crimson p-lg flex flex-col gap-xs">
-          <span class="font-label text-label-sm uppercase text-crimson">Notice Board</span>
-          <h3 class="font-headline text-headline-sm text-on-blush mt-xs">No announcements or flyers yet</h3>
-          <p class="font-body text-body-md text-on-surface-variant mt-xs">Batch notices, posters, flyers, and study notes will be published here.</p>
+        <div class="md:col-span-2 bg-blush border-t-2 border-crimson p-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-md">
+          <div>
+            <span class="font-label text-label-sm uppercase text-crimson">Notice Board</span>
+            <h3 class="font-headline text-headline-sm text-on-blush mt-xs">No announcements or flyers yet</h3>
+            <p class="font-body text-body-md text-on-surface-variant mt-xs">Post batch notices and upload posters, flyers, or study notes here.</p>
+          </div>
+          <button type="button" id="empty-upload-notice-btn" class="shrink-0 px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">
+            + Upload Flyer / Notice
+          </button>
         </div>
       `;
+      const btn = document.getElementById('empty-upload-notice-btn');
+      if (btn) btn.addEventListener('click', openUploadAnnouncementModal);
       return;
     }
 
@@ -224,7 +369,7 @@
             <h3 class="font-headline text-headline-sm text-on-blush">${esc(a.title)}</h3>
             <p class="font-body text-body-md text-on-surface-variant">${esc(a.body)}</p>
             ${isImage && a.attachment_path ? `
-              <button type="button" data-announcement-id="${a.id}" class="js-preview-attachment rounded-DEFAULT overflow-hidden border border-outline bg-surface block text-left">
+              <button type="button" data-announcement-id="${esc(a.id)}" class="js-preview-attachment rounded-DEFAULT overflow-hidden border border-outline bg-surface block text-left">
                 <img src="${esc(a.attachment_path)}" alt="${esc(a.title)}" class="w-full max-h-48 object-cover block">
               </button>
             ` : ''}
@@ -232,7 +377,7 @@
           <footer class="pt-xs border-t border-outline-subtle flex flex-wrap items-center justify-between gap-sm">
             <div class="flex flex-wrap items-center gap-md">
               ${a.attachment_path ? `
-                <button type="button" data-announcement-id="${a.id}" class="js-preview-attachment inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson">
+                <button type="button" data-announcement-id="${esc(a.id)}" class="js-preview-attachment inline-flex items-center gap-xs font-label text-label-md text-crimson hover:text-deep-crimson">
                   <span class="material-symbols-outlined text-[16px]" aria-hidden="true">${isImage ? 'visibility' : 'description'}</span>
                   <span>${isImage ? 'View Flyer' : 'Preview / Open'}</span>
                 </button>
@@ -242,6 +387,7 @@
                 </a>
               ` : '<span class="font-label text-label-sm text-on-surface-variant">Official Notice</span>'}
             </div>
+            ${canDeleteItem(a) ? `<button type="button" data-delete-announcement="${esc(a.id)}" class="js-delete-announcement font-label text-label-sm text-error hover:underline">Delete</button>` : ''}
           </footer>
         </article>
       `;
@@ -249,24 +395,119 @@
 
     els.announcementsGrid.querySelectorAll('.js-preview-attachment').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = Number(btn.getAttribute('data-announcement-id'));
-        const item = (state.catalog.announcements || []).find((x) => x.id === id);
+        const id = btn.getAttribute('data-announcement-id');
+        const item = (state.catalog.announcements || []).find((x) => String(x.id) === String(id));
         if (item) openAttachmentPreviewModal(item);
       });
     });
 
     els.announcementsGrid.querySelectorAll('.js-delete-announcement').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const id = Number(btn.getAttribute('data-delete-announcement'));
+        const id = btn.getAttribute('data-delete-announcement');
         try {
-          await api(`/api/announcements/${id}`, { method: 'DELETE' });
-          state.catalog.announcements = state.catalog.announcements.filter((x) => x.id !== id);
+          await api(`/api/announcements/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          state.catalog.announcements = state.catalog.announcements.filter((x) => String(x.id) !== String(id));
           renderAnnouncements();
           showToast('Announcement deleted.');
         } catch (err) {
           showToast(err.message, true);
         }
       });
+    });
+  }
+
+  function openUploadAnnouncementModal() {
+    if (!state.user) {
+      showToast('Please sign in with Google or your account to upload flyers or announcements.');
+      return openAuthOrPortalModal('student', openUploadAnnouncementModal);
+    }
+
+    const html = `
+      <form id="upload-notice-form" class="flex flex-col gap-md">
+        <p class="font-body text-body-md text-on-surface-variant">Publish an institute announcement and optionally attach a flyer, poster (PNG/JPG/WEBP/SVG), PDF brochure, or study notes (TXT/MD, up to 650 KB for cloud storage).</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-on-surface-variant">Title *</span>
+            <input name="title" type="text" required placeholder="e.g., Weekend UVM Workshop Poster" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-on-surface-variant">Category *</span>
+            <select name="category" class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md">
+              <option>Flyer</option>
+              <option>Poster</option>
+              <option>Notes</option>
+              <option>Announcement</option>
+            </select>
+          </label>
+        </div>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm uppercase text-on-surface-variant">Details / Description *</span>
+          <textarea name="body" rows="3" required placeholder="Key dates, eligibility, or summary of attached notes..." class="rounded-btn border-outline focus:border-crimson focus:ring-crimson text-body-md"></textarea>
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm uppercase text-on-surface-variant">Attach Flyer / Poster / PDF / Notes (Optional)</span>
+          <input id="notice-file-input" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt,.md" class="block w-full text-body-sm text-on-surface-variant file:mr-md file:py-2 file:px-md file:rounded-btn file:border-0 file:bg-blush file:text-crimson file:font-label file:text-label-md hover:file:bg-surface-container-high">
+        </label>
+        <label class="flex items-center gap-sm cursor-pointer">
+          <input name="pinned" type="checkbox" class="rounded-sm text-crimson focus:ring-crimson border-outline">
+          <span class="font-body text-body-sm text-on-surface">Pin this notice to the top</span>
+        </label>
+        <div id="upload-notice-error" class="hidden text-body-sm text-error bg-blush px-md py-sm rounded-btn"></div>
+        <div class="flex justify-end gap-sm pt-xs">
+          <button type="button" id="upload-notice-cancel" class="px-md py-2 rounded-btn border border-outline text-on-surface font-label text-label-md hover:bg-blush">Cancel</button>
+          <button type="submit" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Publish Now</button>
+        </div>
+      </form>
+    `;
+
+    openModal('Announcements & Flyers', 'Post Notice or Upload Flyer / Notes', html);
+    document.getElementById('upload-notice-cancel').addEventListener('click', closeModal);
+
+    const form = document.getElementById('upload-notice-form');
+    const fileInput = document.getElementById('notice-file-input');
+    const errBox = document.getElementById('upload-notice-error');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.classList.add('hidden');
+      const fd = new FormData(form);
+      const payload = {
+        title: fd.get('title'),
+        category: fd.get('category'),
+        body: fd.get('body'),
+        pinned: form.querySelector('input[name="pinned"]').checked
+      };
+
+      const file = fileInput.files && fileInput.files[0];
+      if (file) {
+        if (file.size > 650 * 1024) {
+          errBox.textContent = 'Please keep attached files at 650 KB or smaller for permanent cloud storage.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        payload.fileName = file.name;
+        payload.mimeType = file.type;
+        payload.dataBase64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Failed to read selected file.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      try {
+        const data = await api('/api/announcements', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        state.catalog.announcements = [data.announcement, ...(state.catalog.announcements || [])];
+        renderAnnouncements();
+        closeModal();
+        showToast('Announcement published!');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
     });
   }
 
@@ -1002,6 +1243,19 @@
 
     const html = `
       <div class="flex flex-col gap-md">
+        <button type="button" id="google-signin-modal-btn" class="w-full inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-btn bg-surface border border-outline text-on-surface font-label text-label-md hover:bg-blush transition-colors">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="flex items-center gap-sm text-on-surface-variant text-label-sm uppercase">
+          <span class="h-px flex-1 bg-outline-subtle"></span>
+          <span>or continue with email</span>
+          <span class="h-px flex-1 bg-outline-subtle"></span>
+        </div>
+
         <div class="flex flex-wrap gap-sm border-b border-outline-subtle pb-sm">
           <button type="button" id="tab-student-signin" class="px-md py-1.5 rounded-btn font-label text-label-md">Student Login</button>
           <button type="button" id="tab-register" class="px-md py-1.5 rounded-btn font-label text-label-md">Create Account</button>
@@ -1050,6 +1304,8 @@
     `;
 
     openModal('Student Portal', 'Sign In to Electronics VLSI', html);
+
+    document.getElementById('google-signin-modal-btn').addEventListener('click', () => signInWithGoogle(postLoginAction));
 
     const tabStudent = document.getElementById('tab-student-signin');
     const tabReg = document.getElementById('tab-register');
@@ -1388,6 +1644,18 @@
       el.addEventListener('click', () => openAuthOrPortalModal('register'));
     });
 
+    document.querySelectorAll('[data-action="google-signin"]').forEach((el) => {
+      el.addEventListener('click', () => signInWithGoogle());
+    });
+
+    document.querySelectorAll('[data-action="open-upload-video"]').forEach((el) => {
+      el.addEventListener('click', openUploadVideoModal);
+    });
+
+    document.querySelectorAll('[data-action="open-upload-announcement"]').forEach((el) => {
+      el.addEventListener('click', openUploadAnnouncementModal);
+    });
+
     document.querySelectorAll('[data-action="open-payment"]').forEach((el) => {
       el.addEventListener('click', () => openPaymentModal(el.getAttribute('data-course-id') || 'rtl-design'));
     });
@@ -1425,12 +1693,17 @@
   async function init() {
     wireStaticListeners();
     try {
-      const [catalog, auth] = await Promise.all([
+      const [catalog, auth, cfg] = await Promise.all([
         api('/api/catalog'),
-        api('/api/auth/me')
+        api('/api/auth/me'),
+        api('/api/config').catch(() => ({ firebase: null }))
       ]);
       state.catalog = catalog;
       state.user = auth.user;
+      if (cfg && cfg.firebase) {
+        state.firebaseConfig = cfg.firebase;
+        ensureFirebase();
+      }
       updateAuthButton();
     } catch (err) {
       console.error('Initialization failed:', err);
