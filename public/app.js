@@ -638,7 +638,7 @@
       const fee = Number(amountInput.value) || Number(opt.getAttribute('data-fee')) || 18999;
       const title = opt.getAttribute('data-title') || 'VLSI Course';
       amountDisplay.textContent = `₹${fee.toLocaleString('en-IN')}`;
-      const upiUri = `upi://pay?pa=${upiId}&pn=Electronics%20VLSI%20Institute&am=${fee}&cu=INR&tn=${encodeURIComponent(title)}`;
+      const upiUri = `upi://pay?pa=${upiId}&pn=Silicobridge%20Institute&am=${fee}&cu=INR&tn=${encodeURIComponent(title)}`;
       qrBox.innerHTML = buildQrSvg(upiUri);
       const svgEl = qrBox.querySelector('svg');
       if (svgEl) {
@@ -888,7 +888,7 @@
     ];
     const html = `
       <div class="flex flex-col gap-md">
-        <p class="font-body text-body-md text-on-surface-variant">Every course at Electronics VLSI Institute includes dedicated career mentorship at zero extra fee.</p>
+        <p class="font-body text-body-md text-on-surface-variant">Every course at Silicobridge Institute includes dedicated career mentorship at zero extra fee.</p>
         <div class="space-y-sm">
           ${items.map((item) => `
             <div class="bg-blush p-md rounded-DEFAULT border-t-2 border-crimson">
@@ -1146,7 +1146,7 @@
     const sampleIds = ['EVI-2026-RTL-1042', 'EVI-2026-DV-2089', 'EVI-2026-DIG-0815', 'EVI-2026-ANA-3104'];
     const html = `
       <div class="flex flex-col gap-md">
-        <p class="font-body text-body-md text-on-surface-variant">Verify any Electronics VLSI Institute project-backed certificate using its public Certificate ID.</p>
+        <p class="font-body text-body-md text-on-surface-variant">Verify any Silicobridge Institute project-backed certificate using its public Certificate ID.</p>
         <form id="verify-form" class="flex flex-col sm:flex-row gap-sm">
           <input id="verify-input" type="text" required placeholder="Enter Certificate ID (e.g. EVI-2026-RTL-1042)" class="flex-1 rounded-btn border-outline focus:border-crimson focus:ring-crimson font-mono text-body-md">
           <button type="submit" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Verify</button>
@@ -1303,7 +1303,7 @@
       </div>
     `;
 
-    openModal('Student Portal', 'Sign In to Electronics VLSI', html);
+    openModal('Student Portal', 'Sign In to Silicobridge Institute', html);
 
     document.getElementById('google-signin-modal-btn').addEventListener('click', () => signInWithGoogle(postLoginAction));
 
