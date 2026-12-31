@@ -663,6 +663,65 @@
     }
   }
 
+  async function sendWeb3FormsDemoNotification(booking, formValues) {
+    const matchedCourse = state.catalog.courses.find(
+      (c) => c.title.toLowerCase() === String(booking.courseInterest || '').toLowerCase()
+    );
+
+    const lines = [
+      'SILICOBRIDGE INSTITUTE — NEW FREE DEMO BOOKING',
+      '============================================================',
+      `Booking ID            : #DEMO-${booking.id}`,
+      `Full Name             : ${booking.name}`,
+      `Phone / WhatsApp      : ${booking.phone}`,
+      `Email Address         : ${booking.email}`,
+      `Preferred Demo Slot   : ${booking.preferredSlot}`,
+      `Course / Track        : ${booking.courseInterest}`,
+      `Background / Question : ${formValues.message ? formValues.message.trim() : 'None provided'}`,
+      `Owner Mail            : silicobridgeinstitute@gmail.com`
+    ];
+
+    if (matchedCourse) {
+      lines.push(
+        '',
+        '------------------------------------------------------------',
+        `${matchedCourse.code || ''} — ${matchedCourse.title}`,
+        `Schedule   : ${matchedCourse.schedule}`,
+        `Next Batch : ${matchedCourse.nextBatch}`,
+        `Fee        : ₹${Number(matchedCourse.feeInr).toLocaleString('en-IN')}`
+      );
+    }
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `Silicobridge Institute — Free Demo Request: ${booking.name} (#DEMO-${booking.id})`,
+          from_name: 'Silicobridge Institute',
+          name: booking.name,
+          email: booking.email,
+          replyto: booking.email,
+          'Booking ID': `#DEMO-${booking.id}`,
+          'Phone / WhatsApp': booking.phone,
+          'Preferred Demo Slot': booking.preferredSlot,
+          'Course / Track Interest': booking.courseInterest,
+          'Background / Question': formValues.message ? formValues.message.trim() : 'None provided',
+          message: lines.join('\n')
+        })
+      });
+      const data = await res.json();
+      return Boolean(res.ok && data.success);
+    } catch (err) {
+      console.error('Web3Forms demo notification failed:', err);
+      return false;
+    }
+  }
+
   function openPaymentModal(preselectId = 'rtl-design') {
     const paymentOptions = [
       ...state.catalog.courses.map((c) => ({ id: c.id, title: c.title, fee: c.feeInr })),
@@ -1118,17 +1177,24 @@
       e.preventDefault();
       errBox.classList.add('hidden');
       const fd = new FormData(form);
+      const formValues = Object.fromEntries(fd.entries());
       try {
         const data = await api('/api/demo-bookings', {
           method: 'POST',
-          body: JSON.stringify(Object.fromEntries(fd.entries()))
+          body: JSON.stringify(formValues)
         });
+        const emailSent = await sendWeb3FormsDemoNotification(data.booking, formValues);
         els.modalBody.innerHTML = `
           <div class="flex flex-col gap-md">
             <div class="bg-blush border-t-2 border-crimson p-lg rounded-DEFAULT">
               <span class="font-label text-label-sm uppercase text-crimson">Demo Confirmed · #DEMO-${data.booking.id}</span>
               <h3 class="font-headline text-headline-sm text-on-blush mt-xs">Your seat is reserved, ${esc(data.booking.name)}!</h3>
               <p class="font-body text-body-md text-on-surface-variant mt-xs">Track: <strong>${esc(data.booking.courseInterest)}</strong><br>Slot: <strong>${esc(data.booking.preferredSlot)}</strong></p>
+              <p class="font-body text-body-sm text-on-surface-variant mt-sm">
+                ${emailSent
+                  ? `Your demo request details have been sent to <strong>silicobridgeinstitute@gmail.com</strong>.`
+                  : `Your demo booking is saved. (Email notification could not be reached right now.)`}
+              </p>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-sm">
               <a href="${esc(data.whatsappUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-sm px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">
