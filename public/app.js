@@ -563,6 +563,106 @@
     `;
   }
 
+  const WEB3FORMS_ACCESS_KEY = '4dc63991-d943-4005-b81d-cd858c35f123';
+
+  function formatCourseConfirmationMessage({
+    studentName,
+    email,
+    phone,
+    courseId,
+    courseTitle,
+    referenceCode,
+    batchPreference,
+    amountInr,
+    utrNumber,
+    eventType
+  }) {
+    const course = state.catalog.courses.find((c) => c.id === courseId);
+    const lines = [
+      'SILICOBRIDGE INSTITUTE — COURSE CONFIRMATION',
+      '============================================================',
+      `Student Name : ${studentName}`,
+      `Email        : ${email}`,
+      `Phone        : ${phone || 'N/A'}`,
+      `Reference ID : ${referenceCode}`,
+      `Status       : ${eventType === 'payment' ? `Payment Submitted (UTR: ${utrNumber}, ₹${Number(amountInr).toLocaleString('en-IN')})` : 'Enrollment Confirmed'}`,
+      ''
+    ];
+
+    if (course) {
+      lines.push(
+        '------------------------------------------------------------',
+        course.code || '',
+        course.title,
+        '------------------------------------------------------------',
+        `Schedule   : ${course.schedule}`,
+        `Next Batch : ${course.nextBatch}`,
+        `Tools      : ${course.tools}`,
+        `Fee        : ₹${Number(course.feeInr).toLocaleString('en-IN')}`,
+        '',
+        'COURSE SYLLABUS',
+        '------------------------------------------------------------'
+      );
+
+      for (const mod of course.syllabus || []) {
+        lines.push(`${mod.module} (${mod.weeks})`);
+        for (const topic of mod.topics || []) {
+          lines.push(`  • ${topic}`);
+        }
+        lines.push('');
+      }
+
+      lines.push(
+        '------------------------------------------------------------',
+        `Capstone: ${course.capstoneTitle}`,
+        course.capstoneSummary || ''
+      );
+    } else {
+      lines.push(
+        '------------------------------------------------------------',
+        courseTitle || 'Selected Track',
+        '------------------------------------------------------------',
+        `Schedule   : ${batchPreference || 'Rolling Cohort · Weekend Doubt Clinics'}`,
+        amountInr ? `Amount     : ₹${Number(amountInr).toLocaleString('en-IN')}` : ''
+      );
+    }
+
+    return lines.filter((l) => l !== undefined).join('\n');
+  }
+
+  async function sendWeb3FormsCourseConfirmation(details) {
+    const course = state.catalog.courses.find((c) => c.id === details.courseId);
+    const displayCourse = course ? `${course.code} — ${course.title}` : (details.courseTitle || details.courseId);
+    const message = formatCourseConfirmationMessage(details);
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `Silicobridge Institute — Course Confirmation: ${details.courseTitle || (course && course.title) || 'VLSI Course'} (${details.referenceCode})`,
+          from_name: 'Silicobridge Institute',
+          name: details.studentName,
+          email: details.email,
+          replyto: details.email,
+          Course: displayCourse,
+          'Reference ID': details.referenceCode,
+          Schedule: (course && course.schedule) || details.batchPreference || '',
+          message
+        })
+      });
+      const data = await res.json();
+      return Boolean(res.ok && data.success);
+    } catch (err) {
+      console.error('Web3Forms submission failed:', err);
+      return false;
+    }
+  }
+
   function openPaymentModal(preselectId = 'rtl-design') {
     const paymentOptions = [
       ...state.catalog.courses.map((c) => ({ id: c.id, title: c.title, fee: c.feeInr })),
@@ -689,6 +789,17 @@
           })
         });
         const p = data.payment;
+        const emailSent = await sendWeb3FormsCourseConfirmation({
+          studentName: fd.get('studentName'),
+          email: fd.get('email'),
+          phone: fd.get('phone'),
+          courseId: fd.get('courseId'),
+          courseTitle: opt.getAttribute('data-title'),
+          referenceCode: p.reference_code,
+          amountInr: Number(fd.get('amountInr')),
+          utrNumber: fd.get('utrNumber'),
+          eventType: 'payment'
+        });
         els.modalBody.innerHTML = `
           <div class="flex flex-col gap-md">
             <div class="bg-blush border-t-2 border-crimson p-lg rounded-DEFAULT">
@@ -696,6 +807,11 @@
               <h3 class="font-headline text-headline-sm text-on-blush mt-xs">Payment Receipt Submitted</h3>
               <p class="font-body text-body-md text-on-surface-variant mt-xs">
                 Received UTR <strong>${esc(p.utr_number)}</strong> for <strong>${esc(p.course_title)}</strong> (<strong>₹${Number(p.amount_inr).toLocaleString('en-IN')}</strong>). Our admissions team will verify your payment shortly.
+              </p>
+              <p class="font-body text-body-sm text-on-surface-variant mt-sm">
+                ${emailSent
+                  ? `A confirmation email with the full course syllabus has been dispatched to <strong>${esc(fd.get('email'))}</strong>.`
+                  : `Your payment receipt is recorded. (Email notification could not be reached right now.)`}
               </p>
             </div>
             <div class="flex justify-end gap-sm">
@@ -1112,12 +1228,28 @@
           method: 'POST',
           body: JSON.stringify(payload)
         });
+        const courseObj = state.catalog.courses.find((c) => c.id === payload.courseId);
+        const emailSent = await sendWeb3FormsCourseConfirmation({
+          studentName: payload.studentName,
+          email: payload.email,
+          phone: payload.phone,
+          courseId: payload.courseId,
+          courseTitle: courseObj ? courseObj.title : selectedOpt.textContent,
+          referenceCode: data.enrollment.referenceCode,
+          batchPreference: payload.batchPreference,
+          eventType: 'enrollment'
+        });
         els.modalBody.innerHTML = `
           <div class="flex flex-col gap-md">
             <div class="bg-blush border-t-2 border-crimson p-lg rounded-DEFAULT">
               <span class="font-mono text-mono-sm text-crimson">${esc(data.enrollment.referenceCode)}</span>
               <h3 class="font-headline text-headline-sm text-on-blush mt-xs">Enrollment Confirmed!</h3>
               <p class="font-body text-body-md text-on-surface-variant mt-xs">Welcome, <strong>${esc(data.enrollment.studentName)}</strong>. Your seat in <strong>${esc(selectedOpt.textContent)}</strong> is active.</p>
+              <p class="font-body text-body-sm text-on-surface-variant mt-sm">
+                ${emailSent
+                  ? `A confirmation email with the full course syllabus has been dispatched to <strong>${esc(payload.email)}</strong>.`
+                  : `Your enrollment is active. (Email notification could not be reached right now.)`}
+              </p>
             </div>
             <div class="flex flex-wrap justify-between gap-sm">
               <button type="button" id="enrol-portal-btn" class="px-md py-2 rounded-btn border border-crimson text-crimson font-label text-label-md hover:bg-blush">${state.user ? 'Open Student Portal' : 'Sign In / Create Portal Account'}</button>
