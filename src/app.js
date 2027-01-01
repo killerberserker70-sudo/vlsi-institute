@@ -5,6 +5,19 @@ const crypto = require('node:crypto');
 const { URL } = require('node:url');
 const { hashPassword, verifyPassword } = require('./db');
 const firebase = require('./firebase');
+const { sendMailtrapCourseConfirmation } = require('./mailer');
+
+function loadCourseForMail(db, courseId) {
+  const row = db.prepare('SELECT * FROM courses WHERE id = ?').get(courseId);
+  if (!row) return null;
+  let syllabus = [];
+  try {
+    syllabus = JSON.parse(row.syllabus_json || '[]');
+  } catch {
+    syllabus = [];
+  }
+  return { ...row, syllabus };
+}
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const DEFAULT_UPLOADS_DIR = path.join(__dirname, '..', 'data', 'uploads');
@@ -549,6 +562,18 @@ function createHandler(db, options = {}) {
           created_at: new Date().toISOString()
         }));
 
+        const courseForMail = loadCourseForMail(db, courseId);
+        const emailNotification = await sendMailtrapCourseConfirmation({
+          studentName,
+          email,
+          phone,
+          referenceCode: refCode,
+          course: courseForMail,
+          courseTitle: courseForMail ? courseForMail.title : courseId,
+          batchPreference,
+          eventType: 'enrollment'
+        });
+
         return sendJson(res, 201, {
           enrollment: {
             id: enrolId,
@@ -560,7 +585,8 @@ function createHandler(db, options = {}) {
             batchPreference,
             includeCareerAddons: Boolean(includeCareerAddons),
             status: 'active'
-          }
+          },
+          emailNotification
         });
       }
 
@@ -1017,7 +1043,19 @@ function createHandler(db, options = {}) {
           ...payment,
           created_at: new Date().toISOString()
         }));
-        return sendJson(res, 201, { payment });
+        const courseForMail = loadCourseForMail(db, courseId);
+        const emailNotification = await sendMailtrapCourseConfirmation({
+          studentName,
+          email,
+          phone,
+          referenceCode: refCode,
+          course: courseForMail,
+          courseTitle,
+          amountInr: Math.round(amountInr),
+          utrNumber,
+          eventType: 'payment'
+        });
+        return sendJson(res, 201, { payment, emailNotification });
       }
 
       if (method === 'POST' && pathname.startsWith('/api/admin/payments/') && pathname.endsWith('/verify')) {

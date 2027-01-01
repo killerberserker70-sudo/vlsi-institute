@@ -848,6 +848,7 @@
           })
         });
         const p = data.payment;
+        const userEmailSent = Boolean(data.emailNotification && data.emailNotification.sent);
         const emailSent = await sendWeb3FormsCourseConfirmation({
           studentName: fd.get('studentName'),
           email: fd.get('email'),
@@ -868,9 +869,11 @@
                 Received UTR <strong>${esc(p.utr_number)}</strong> for <strong>${esc(p.course_title)}</strong> (<strong>₹${Number(p.amount_inr).toLocaleString('en-IN')}</strong>). Our admissions team will verify your payment shortly.
               </p>
               <p class="font-body text-body-sm text-on-surface-variant mt-sm">
-                ${emailSent
-                  ? `A confirmation email with the full course syllabus has been dispatched to <strong>${esc(fd.get('email'))}</strong>.`
-                  : `Your payment receipt is recorded. (Email notification could not be reached right now.)`}
+                ${userEmailSent
+                  ? `A confirmation email with the full course details has been sent from <strong>silicobridgeinstitute@gmail.com</strong> to <strong>${esc(fd.get('email'))}</strong>.`
+                  : (emailSent
+                    ? `Your payment receipt is recorded and notified to the institute.`
+                    : `Your payment receipt is recorded. (Email notification could not be reached right now.)`)}
               </p>
             </div>
             <div class="flex justify-end gap-sm">
@@ -1297,6 +1300,7 @@
           body: JSON.stringify(payload)
         });
         const courseObj = state.catalog.courses.find((c) => c.id === payload.courseId);
+        const userEmailSent = Boolean(data.emailNotification && data.emailNotification.sent);
         const emailSent = await sendWeb3FormsCourseConfirmation({
           studentName: payload.studentName,
           email: payload.email,
@@ -1314,9 +1318,11 @@
               <h3 class="font-headline text-headline-sm text-on-blush mt-xs">Enrollment Confirmed!</h3>
               <p class="font-body text-body-md text-on-surface-variant mt-xs">Welcome, <strong>${esc(data.enrollment.studentName)}</strong>. Your seat in <strong>${esc(selectedOpt.textContent)}</strong> is active.</p>
               <p class="font-body text-body-sm text-on-surface-variant mt-sm">
-                ${emailSent
-                  ? `A confirmation email with the full course syllabus has been dispatched to <strong>${esc(payload.email)}</strong>.`
-                  : `Your enrollment is active. (Email notification could not be reached right now.)`}
+                ${userEmailSent
+                  ? `A confirmation email with the full course details has been sent from <strong>silicobridgeinstitute@gmail.com</strong> to <strong>${esc(payload.email)}</strong>.`
+                  : (emailSent
+                    ? `Your enrollment is active and notified to the institute.`
+                    : `Your enrollment is active. (Email notification could not be reached right now.)`)}
               </p>
             </div>
             <div class="flex flex-wrap justify-between gap-sm">
