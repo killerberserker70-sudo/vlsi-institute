@@ -942,10 +942,6 @@
           <span class="font-body text-body-sm text-on-surface-variant">${esc(course.schedule)}</span>
           <div class="flex flex-wrap items-center gap-sm">
             <button type="button" id="modal-book-demo-btn" class="px-md py-2 rounded-btn border border-crimson text-crimson font-label text-label-md hover:bg-blush transition-colors">Book Free Demo</button>
-            <button type="button" id="modal-pay-course-btn" class="inline-flex items-center gap-xs px-md py-2 rounded-btn border border-crimson bg-blush text-crimson font-label text-label-md hover:bg-surface-container-high transition-colors">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">qr_code_scanner</span>
-              <span>Pay Fees (QR)</span>
-            </button>
             <button type="button" id="modal-enrol-course-btn" class="px-md py-2 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Enroll Now</button>
           </div>
         </div>
@@ -954,7 +950,6 @@
 
     openModal(course.code, course.title, html, true);
     document.getElementById('modal-book-demo-btn').addEventListener('click', () => openDemoModal(course.title));
-    document.getElementById('modal-pay-course-btn').addEventListener('click', () => openPaymentModal(course.id));
     document.getElementById('modal-enrol-course-btn').addEventListener('click', () => openEnrolModal(course.id));
   }
 
@@ -1254,9 +1249,15 @@
           <span class="font-body text-body-sm text-on-surface">Include Free Career Add-ons (ATS resume, GitHub portfolio &amp; mock interviews)</span>
         </label>
         <div id="enrol-error" class="hidden text-body-sm text-error bg-blush px-md py-sm rounded-btn"></div>
-        <div class="flex justify-end gap-sm pt-xs">
-          <button type="button" id="enrol-cancel-btn" class="px-md py-2 rounded-btn border border-outline text-on-surface font-label text-label-md hover:bg-blush">Cancel</button>
-          <button type="submit" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Complete Enrollment</button>
+        <div class="flex flex-wrap items-center justify-between gap-sm pt-xs">
+          <button type="button" id="enrol-open-pay-btn" class="inline-flex items-center gap-xs px-md py-2 rounded-btn border border-crimson bg-blush text-crimson font-label text-label-md hover:bg-surface-container-high transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">qr_code_scanner</span>
+            <span>Pay Fees (QR)</span>
+          </button>
+          <div class="flex items-center gap-sm">
+            <button type="button" id="enrol-cancel-btn" class="px-md py-2 rounded-btn border border-outline text-on-surface font-label text-label-md hover:bg-blush">Cancel</button>
+            <button type="submit" class="px-lg py-2.5 rounded-btn bg-crimson text-on-crimson font-label text-label-md hover:bg-deep-crimson transition-colors">Complete Enrollment</button>
+          </div>
         </div>
       </form>
     `;
@@ -1271,6 +1272,7 @@
     };
     syncBatch();
     selectEl.addEventListener('change', syncBatch);
+    document.getElementById('enrol-open-pay-btn').addEventListener('click', () => openPaymentModal(selectEl.value));
     document.getElementById('enrol-cancel-btn').addEventListener('click', closeModal);
 
     const form = document.getElementById('enrol-form');
