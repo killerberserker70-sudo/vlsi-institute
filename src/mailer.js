@@ -1,4 +1,4 @@
-const MAILTRAP_API_TOKEN = process.env.MAILTRAP_API_TOKEN || '12322b4d99cf5f4581458d0a1ee15c64';
+const MAILTRAP_API_TOKEN = process.env.MAILTRAP_API_TOKEN || '383af2ab662460c18ac4ef268edd666e';
 const MAILTRAP_FROM_EMAIL = process.env.MAILTRAP_FROM_EMAIL || 'silicobridgeinstitute@gmail.com';
 const MAILTRAP_FROM_NAME = process.env.MAILTRAP_FROM_NAME || 'Silicobridge Institute';
 
