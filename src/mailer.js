@@ -176,12 +176,13 @@ async function sendMailtrapCourseConfirmation(details) {
     });
 
     const data = await res.json().catch(() => ({}));
+    console.log(`[Mailtrap ${details.eventType}] HTTP ${res.status}`, JSON.stringify(data));
     if (!res.ok || data.success === false) {
       const msg = Array.isArray(data.errors) ? data.errors.join('; ') : (data.error || `HTTP ${res.status}`);
       console.error('Mailtrap send failed:', msg);
-      return { sent: false, error: msg };
+      return { sent: false, status: res.status, error: msg };
     }
-    return { sent: true, messageIds: data.message_ids || [] };
+    return { sent: true, status: res.status, messageIds: data.message_ids || [] };
   } catch (err) {
     console.error('Mailtrap request error:', err.message);
     return { sent: false, error: err.message };
